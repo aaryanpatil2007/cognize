@@ -1,0 +1,65 @@
+{
+  "": {
+    "swift-dependencies": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/master.swiftdeps"
+  },
+  "/Users/aaryanpatil/glance/Sources/Glance/AppDelegate.swift": {
+    "dependencies": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/AppDelegate.d",
+    "object": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/AppDelegate.swift.o",
+    "swiftmodule": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/AppDelegate~partial.swiftmodule",
+    "swift-dependencies": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/AppDelegate.swiftdeps"
+  },
+  "/Users/aaryanpatil/glance/Sources/Glance/ChatView.swift": {
+    "dependencies": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/ChatView.d",
+    "object": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/ChatView.swift.o",
+    "swiftmodule": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/ChatView~partial.swiftmodule",
+    "swift-dependencies": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/ChatView.swiftdeps"
+  },
+  "/Users/aaryanpatil/glance/Sources/Glance/GlanceModel.swift": {
+    "dependencies": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/GlanceModel.d",
+    "object": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/GlanceModel.swift.o",
+    "swiftmodule": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/GlanceModel~partial.swiftmodule",
+    "swift-dependencies": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/GlanceModel.swiftdeps"
+  },
+  "/Users/aaryanpatil/glance/Sources/Glance/Markdown.swift": {
+    "dependencies": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/Markdown.d",
+    "object": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/Markdown.swift.o",
+    "swiftmodule": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/Markdown~partial.swiftmodule",
+    "swift-dependencies": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/Markdown.swiftdeps"
+  },
+  "/Users/aaryanpatil/glance/Sources/Glance/OllamaClient.swift": {
+    "dependencies": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/OllamaClient.d",
+    "object": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/OllamaClient.swift.o",
+    "swiftmodule": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/OllamaClient~partial.swiftmodule",
+    "swift-dependencies": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/OllamaClient.swiftdeps"
+  },
+  "/Users/aaryanpatil/glance/Sources/Glance/PanelController.swift": {
+    "dependencies": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/PanelController.d",
+    "object": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/PanelController.swift.o",
+    "swiftmodule": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/PanelController~partial.swiftmodule",
+    "swift-dependencies": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/PanelController.swiftdeps"
+  },
+  "/Users/aaryanpatil/glance/Sources/Glance/ScreenCapture.swift": {
+    "dependencies": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/ScreenCapture.d",
+    "object": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/ScreenCapture.swift.o",
+    "swiftmodule": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/ScreenCapture~partial.swiftmodule",
+    "swift-dependencies": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/ScreenCapture.swiftdeps"
+  },
+  "/Users/aaryanpatil/glance/Sources/Glance/Theme.swift": {
+    "dependencies": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/Theme.d",
+    "object": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/Theme.swift.o",
+    "swiftmodule": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/Theme~partial.swiftmodule",
+    "swift-dependencies": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/Theme.swiftdeps"
+  },
+  "/Users/aaryanpatil/glance/Sources/Glance/Views.swift": {
+    "dependencies": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/Views.d",
+    "object": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/Views.swift.o",
+    "swiftmodule": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/Views~partial.swiftmodule",
+    "swift-dependencies": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/Views.swiftdeps"
+  },
+  "/Users/aaryanpatil/glance/Sources/Glance/main.swift": {
+    "dependencies": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/main.d",
+    "object": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/main.swift.o",
+    "swiftmodule": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/main~partial.swiftmodule",
+    "swift-dependencies": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/main.swiftdeps"
+  }
+}

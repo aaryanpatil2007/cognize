@@ -1,0 +1,99 @@
+import SwiftUI
+
+/// Parsed block-level markdown, tuned for the model's output format.
+enum MDBlock: Identifiable, Equatable {
+    case heading(String)
+    case paragraph(String)
+    case bullet(String)
+    case numbered(Int, String)
+    case flow([FlowEdge])
+    case code(String)
+
+    var id: String {
+        switch self {
+        case .heading(let s): return "h:\(s)"
+        case .paragraph(let s): return "p:\(s)"
+        case .bullet(let s): return "b:\(s)"
+        case .numbered(let n, let s): return "n:\(n):\(s)"
+        case .flow(let e): return "f:\(e.map(\.id).joined())"
+        case .code(let s): return "c:\(s)"
+        }
+    }
+}
+
+struct FlowEdge: Equatable {
+    let from: String
+    let to: String
+    var id: String { "\(from)->\(to)" }
+}
+
+enum Markdown {
+    static func parse(_ text: String) -> [MDBlock] {
+        var blocks: [MDBlock] = []
+        var paragraph: [String] = []
+        var codeLines: [String] = []
+        var inCode = false
+        var codeLang = ""
+
+        func flushParagraph() {
+            if !paragraph.isEmpty {
+                blocks.append(.paragraph(paragraph.joined(separator: " ")))
+                paragraph = []
+            }
+        }
+
+        for rawLine in text.components(separatedBy: "\n") {
+            let line = rawLine.trimmingCharacters(in: .whitespaces)
+
+            if line.hasPrefix("```") {
+                if inCode {
+                    if codeLang == "flow" {
+                        let edges = codeLines.compactMap { line -> FlowEdge? in
+                            let parts = line.components(separatedBy: "->")
+                            guard parts.count >= 2 else { return nil }
+                            return FlowEdge(from: parts[0].trimmingCharacters(in: .whitespaces),
+                                            to: parts[1].trimmingCharacters(in: .whitespaces))
+                        }
+                        blocks.append(edges.isEmpty ? .code(codeLines.joined(separator: "\n")) : .flow(edges))
+                    } else {
+                        blocks.append(.code(codeLines.joined(separator: "\n")))
+                    }
+                    codeLines = []
+                    inCode = false
+                } else {
+                    flushParagraph()
+                    inCode = true
+                    codeLang = String(line.dropFirst(3)).trimmingCharacters(in: .whitespaces)
+                }
+                continue
+            }
+            if inCode { codeLines.append(rawLine); continue }
+
+            if line.isEmpty { flushParagraph(); continue }
+
+            if line.hasPrefix("#") {
+                flushParagraph()
+                blocks.append(.heading(line.drop(while: { $0 == "#" }).trimmingCharacters(in: .whitespaces)))
+            } else if line.hasPrefix("- ") || line.hasPrefix("* ") {
+                flushParagraph()
+                blocks.append(.bullet(String(line.dropFirst(2))))
+            } else if let match = line.range(of: #"^\d+\.\s+"#, options: .regularExpression) {
+                flushParagraph()
+                let number = Int(line[..<match.upperBound].prefix(while: \.isNumber)) ?? 0
+                blocks.append(.numbered(number, String(line[match.upperBound...])))
+            } else {
+                paragraph.append(line)
+            }
+        }
+        if inCode { blocks.append(.code(codeLines.joined(separator: "\n"))) }
+        flushParagraph()
+        return blocks
+    }
+
+    /// Inline markdown (bold, italic, code) via AttributedString.
+    static func inline(_ text: String) -> AttributedString {
+        (try? AttributedString(markdown: text,
+                               options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)))
+            ?? AttributedString(text)
+    }
+}

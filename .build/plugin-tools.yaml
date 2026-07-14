@@ -1,0 +1,66 @@
+client:
+  name: basic
+  file-system: device-agnostic
+tools: {}
+targets:
+  "Glance-arm64-apple-macosx16.0-release.exe": ["<Glance-arm64-apple-macosx16.0-release.exe>"]
+  "Glance-arm64-apple-macosx16.0-release.module": ["<Glance-arm64-apple-macosx16.0-release.module>"]
+  "PackageStructure": ["<PackageStructure>"]
+  "main": ["<Glance-arm64-apple-macosx16.0-release.exe>","<Glance-arm64-apple-macosx16.0-release.module>"]
+  "test": ["<Glance-arm64-apple-macosx16.0-release.exe>","<Glance-arm64-apple-macosx16.0-release.module>"]
+default: "main"
+nodes:
+  "/Users/aaryanpatil/glance/Sources/Glance/":
+    is-directory-structure: true
+    content-exclusion-patterns: [".git",".build"]
+commands:
+  "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/sources":
+    tool: write-auxiliary-file
+    inputs: ["<sources-file-list>","/Users/aaryanpatil/glance/Sources/Glance/AppDelegate.swift","/Users/aaryanpatil/glance/Sources/Glance/ChatView.swift","/Users/aaryanpatil/glance/Sources/Glance/GlanceModel.swift","/Users/aaryanpatil/glance/Sources/Glance/Markdown.swift","/Users/aaryanpatil/glance/Sources/Glance/OllamaClient.swift","/Users/aaryanpatil/glance/Sources/Glance/PanelController.swift","/Users/aaryanpatil/glance/Sources/Glance/ScreenCapture.swift","/Users/aaryanpatil/glance/Sources/Glance/Theme.swift","/Users/aaryanpatil/glance/Sources/Glance/Views.swift","/Users/aaryanpatil/glance/Sources/Glance/main.swift"]
+    outputs: ["/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/sources"]
+    description: "Write auxiliary file /Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/sources"
+
+  "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.product/Objects.LinkFileList":
+    tool: write-auxiliary-file
+    inputs: ["<link-file-list>","/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/AppDelegate.swift.o","/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/ChatView.swift.o","/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/GlanceModel.swift.o","/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/Markdown.swift.o","/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/OllamaClient.swift.o","/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/PanelController.swift.o","/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/ScreenCapture.swift.o","/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/Theme.swift.o","/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/Views.swift.o","/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/main.swift.o"]
+    outputs: ["/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.product/Objects.LinkFileList"]
+    description: "Write auxiliary file /Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.product/Objects.LinkFileList"
+
+  "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/swift-version--1AB21518FC5DEDBE.txt":
+    tool: write-auxiliary-file
+    inputs: ["<swift-get-version>","/Library/Developer/CommandLineTools/usr/bin/swiftc"]
+    outputs: ["/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/swift-version--1AB21518FC5DEDBE.txt"]
+    always-out-of-date: "true"
+    description: "Write auxiliary file /Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/swift-version--1AB21518FC5DEDBE.txt"
+
+  "<Glance-arm64-apple-macosx16.0-release.exe>":
+    tool: phony
+    inputs: ["/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance"]
+    outputs: ["<Glance-arm64-apple-macosx16.0-release.exe>"]
+
+  "<Glance-arm64-apple-macosx16.0-release.module>":
+    tool: phony
+    inputs: ["/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/AppDelegate.swift.o","/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/ChatView.swift.o","/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/GlanceModel.swift.o","/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/Markdown.swift.o","/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/OllamaClient.swift.o","/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/PanelController.swift.o","/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/ScreenCapture.swift.o","/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/Theme.swift.o","/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/Views.swift.o","/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/main.swift.o","/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Modules/Glance.swiftmodule"]
+    outputs: ["<Glance-arm64-apple-macosx16.0-release.module>"]
+
+  "C.Glance-arm64-apple-macosx16.0-release.exe":
+    tool: shell
+    inputs: ["/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/AppDelegate.swift.o","/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/ChatView.swift.o","/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/GlanceModel.swift.o","/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/Markdown.swift.o","/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/OllamaClient.swift.o","/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/PanelController.swift.o","/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/ScreenCapture.swift.o","/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/Theme.swift.o","/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/Views.swift.o","/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/main.swift.o","/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.product/Objects.LinkFileList"]
+    outputs: ["/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance"]
+    description: "Linking ./.build/arm64-apple-macosx/release/Glance"
+    args: ["/Library/Developer/CommandLineTools/usr/bin/swiftc","-L","/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release","-o","/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance","-module-name","Glance","-Xlinker","-no_warn_duplicate_libraries","-emit-executable","-Xlinker","-dead_strip","-Xlinker","-alias","-Xlinker","_Glance_main","-Xlinker","_main","-Xlinker","-rpath","-Xlinker","@loader_path","@/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.product/Objects.LinkFileList","-target","arm64-apple-macosx14.0","-F","/Library/Developer/CommandLineTools/Library/Developer/Frameworks","-sdk","/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk","-g","-Xlinker","-rpath","-Xlinker","/Library/Developer/CommandLineTools/Library/Developer/Frameworks"]
+
+  "C.Glance-arm64-apple-macosx16.0-release.module":
+    tool: shell
+    inputs: ["/Users/aaryanpatil/glance/Sources/Glance/AppDelegate.swift","/Users/aaryanpatil/glance/Sources/Glance/ChatView.swift","/Users/aaryanpatil/glance/Sources/Glance/GlanceModel.swift","/Users/aaryanpatil/glance/Sources/Glance/Markdown.swift","/Users/aaryanpatil/glance/Sources/Glance/OllamaClient.swift","/Users/aaryanpatil/glance/Sources/Glance/PanelController.swift","/Users/aaryanpatil/glance/Sources/Glance/ScreenCapture.swift","/Users/aaryanpatil/glance/Sources/Glance/Theme.swift","/Users/aaryanpatil/glance/Sources/Glance/Views.swift","/Users/aaryanpatil/glance/Sources/Glance/main.swift","/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/swift-version--1AB21518FC5DEDBE.txt","/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/sources"]
+    outputs: ["/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/AppDelegate.swift.o","/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/ChatView.swift.o","/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/GlanceModel.swift.o","/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/Markdown.swift.o","/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/OllamaClient.swift.o","/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/PanelController.swift.o","/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/ScreenCapture.swift.o","/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/Theme.swift.o","/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/Views.swift.o","/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/main.swift.o","/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Modules/Glance.swiftmodule"]
+    description: "Compiling Swift Module 'Glance' (10 sources)"
+    args: ["/Library/Developer/CommandLineTools/usr/bin/swiftc","-module-name","Glance","-emit-dependencies","-emit-module","-emit-module-path","/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Modules/Glance.swiftmodule","-output-file-map","/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/output-file-map.json","-whole-module-optimization","-num-threads","14","-c","@/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/sources","-I","/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Modules","-target","arm64-apple-macosx14.0","-O","-j14","-DSWIFT_PACKAGE","-module-cache-path","/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/ModuleCache","-parseable-output","-Xfrontend","-entry-point-function-name","-Xfrontend","Glance_main","-swift-version","5","-F","/Library/Developer/CommandLineTools/Library/Developer/Frameworks","-sdk","/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk","-g","-Xcc","-isysroot","-Xcc","/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk","-Xcc","-fPIC","-Xcc","-g","-package-name","glance"]
+
+  "PackageStructure":
+    tool: package-structure-tool
+    inputs: ["/Users/aaryanpatil/glance/Sources/Glance/","/Users/aaryanpatil/glance/Package.swift","/Users/aaryanpatil/glance/Package.resolved"]
+    outputs: ["<PackageStructure>"]
+    description: "Planning build"
+    allow-missing-inputs: true
+

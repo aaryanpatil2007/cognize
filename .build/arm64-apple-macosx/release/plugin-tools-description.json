@@ -1,0 +1,373 @@
+{
+  "builtTestProducts" : [
+
+  ],
+  "copyCommands" : {
+
+  },
+  "explicitTargetDependencyImportCheckingMode" : {
+    "none" : {
+
+    }
+  },
+  "generatedSourceTargetSet" : [
+
+  ],
+  "pluginDescriptions" : [
+
+  ],
+  "swiftCommands" : {
+    "C.Glance-arm64-apple-macosx16.0-release.module" : {
+      "executable" : "/Library/Developer/CommandLineTools/usr/bin/swiftc",
+      "fileList" : "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/sources",
+      "importPath" : "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Modules",
+      "inputs" : [
+        {
+          "kind" : "file",
+          "name" : "/Users/aaryanpatil/glance/Sources/Glance/AppDelegate.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/aaryanpatil/glance/Sources/Glance/ChatView.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/aaryanpatil/glance/Sources/Glance/GlanceModel.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/aaryanpatil/glance/Sources/Glance/Markdown.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/aaryanpatil/glance/Sources/Glance/OllamaClient.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/aaryanpatil/glance/Sources/Glance/PanelController.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/aaryanpatil/glance/Sources/Glance/ScreenCapture.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/aaryanpatil/glance/Sources/Glance/Theme.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/aaryanpatil/glance/Sources/Glance/Views.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/aaryanpatil/glance/Sources/Glance/main.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/swift-version--1AB21518FC5DEDBE.txt"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/sources"
+        }
+      ],
+      "isLibrary" : false,
+      "moduleName" : "Glance",
+      "moduleOutputPath" : "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Modules/Glance.swiftmodule",
+      "objects" : [
+        "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/AppDelegate.swift.o",
+        "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/ChatView.swift.o",
+        "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/GlanceModel.swift.o",
+        "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/Markdown.swift.o",
+        "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/OllamaClient.swift.o",
+        "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/PanelController.swift.o",
+        "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/ScreenCapture.swift.o",
+        "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/Theme.swift.o",
+        "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/Views.swift.o",
+        "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/main.swift.o"
+      ],
+      "otherArguments" : [
+        "-target",
+        "arm64-apple-macosx14.0",
+        "-O",
+        "-j14",
+        "-DSWIFT_PACKAGE",
+        "-module-cache-path",
+        "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/ModuleCache",
+        "-parseable-output",
+        "-Xfrontend",
+        "-entry-point-function-name",
+        "-Xfrontend",
+        "Glance_main",
+        "-swift-version",
+        "5",
+        "-F",
+        "/Library/Developer/CommandLineTools/Library/Developer/Frameworks",
+        "-sdk",
+        "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk",
+        "-g",
+        "-Xcc",
+        "-isysroot",
+        "-Xcc",
+        "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk",
+        "-Xcc",
+        "-fPIC",
+        "-Xcc",
+        "-g",
+        "-package-name",
+        "glance"
+      ],
+      "outputFileMapPath" : "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/output-file-map.json",
+      "outputs" : [
+        {
+          "kind" : "file",
+          "name" : "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/AppDelegate.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/ChatView.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/GlanceModel.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/Markdown.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/OllamaClient.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/PanelController.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/ScreenCapture.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/Theme.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/Views.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/main.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Modules/Glance.swiftmodule"
+        }
+      ],
+      "prepareForIndexing" : false,
+      "sources" : [
+        "/Users/aaryanpatil/glance/Sources/Glance/AppDelegate.swift",
+        "/Users/aaryanpatil/glance/Sources/Glance/ChatView.swift",
+        "/Users/aaryanpatil/glance/Sources/Glance/GlanceModel.swift",
+        "/Users/aaryanpatil/glance/Sources/Glance/Markdown.swift",
+        "/Users/aaryanpatil/glance/Sources/Glance/OllamaClient.swift",
+        "/Users/aaryanpatil/glance/Sources/Glance/PanelController.swift",
+        "/Users/aaryanpatil/glance/Sources/Glance/ScreenCapture.swift",
+        "/Users/aaryanpatil/glance/Sources/Glance/Theme.swift",
+        "/Users/aaryanpatil/glance/Sources/Glance/Views.swift",
+        "/Users/aaryanpatil/glance/Sources/Glance/main.swift"
+      ],
+      "tempsPath" : "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build",
+      "wholeModuleOptimization" : true
+    }
+  },
+  "swiftFrontendCommands" : {
+
+  },
+  "swiftTargetScanArgs" : {
+    "Glance" : [
+      "/Library/Developer/CommandLineTools/usr/bin/swiftc",
+      "-module-name",
+      "Glance",
+      "-package-name",
+      "glance",
+      "-whole-module-optimization",
+      "-num-threads",
+      "14",
+      "-c",
+      "/Users/aaryanpatil/glance/Sources/Glance/AppDelegate.swift",
+      "/Users/aaryanpatil/glance/Sources/Glance/ChatView.swift",
+      "/Users/aaryanpatil/glance/Sources/Glance/GlanceModel.swift",
+      "/Users/aaryanpatil/glance/Sources/Glance/Markdown.swift",
+      "/Users/aaryanpatil/glance/Sources/Glance/OllamaClient.swift",
+      "/Users/aaryanpatil/glance/Sources/Glance/PanelController.swift",
+      "/Users/aaryanpatil/glance/Sources/Glance/ScreenCapture.swift",
+      "/Users/aaryanpatil/glance/Sources/Glance/Theme.swift",
+      "/Users/aaryanpatil/glance/Sources/Glance/Views.swift",
+      "/Users/aaryanpatil/glance/Sources/Glance/main.swift",
+      "-I",
+      "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Modules",
+      "-target",
+      "arm64-apple-macosx14.0",
+      "-O",
+      "-j14",
+      "-DSWIFT_PACKAGE",
+      "-module-cache-path",
+      "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/ModuleCache",
+      "-parseable-output",
+      "-Xfrontend",
+      "-entry-point-function-name",
+      "-Xfrontend",
+      "Glance_main",
+      "-swift-version",
+      "5",
+      "-F",
+      "/Library/Developer/CommandLineTools/Library/Developer/Frameworks",
+      "-sdk",
+      "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk",
+      "-g",
+      "-Xcc",
+      "-isysroot",
+      "-Xcc",
+      "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk",
+      "-Xcc",
+      "-fPIC",
+      "-Xcc",
+      "-g",
+      "-package-name",
+      "glance",
+      "-driver-use-frontend-path",
+      "/Library/Developer/CommandLineTools/usr/bin/swiftc"
+    ]
+  },
+  "targetDependencyMap" : {
+    "Glance" : [
+
+    ]
+  },
+  "testDiscoveryCommands" : {
+
+  },
+  "testEntryPointCommands" : {
+
+  },
+  "traitConfiguration" : {
+    "enableAllTraits" : false
+  },
+  "writeCommands" : {
+    "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/sources" : {
+      "alwaysOutOfDate" : false,
+      "inputs" : [
+        {
+          "kind" : "virtual",
+          "name" : "<sources-file-list>"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/aaryanpatil/glance/Sources/Glance/AppDelegate.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/aaryanpatil/glance/Sources/Glance/ChatView.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/aaryanpatil/glance/Sources/Glance/GlanceModel.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/aaryanpatil/glance/Sources/Glance/Markdown.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/aaryanpatil/glance/Sources/Glance/OllamaClient.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/aaryanpatil/glance/Sources/Glance/PanelController.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/aaryanpatil/glance/Sources/Glance/ScreenCapture.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/aaryanpatil/glance/Sources/Glance/Theme.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/aaryanpatil/glance/Sources/Glance/Views.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/aaryanpatil/glance/Sources/Glance/main.swift"
+        }
+      ],
+      "outputFilePath" : "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/sources"
+    },
+    "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.product/Objects.LinkFileList" : {
+      "alwaysOutOfDate" : false,
+      "inputs" : [
+        {
+          "kind" : "virtual",
+          "name" : "<link-file-list>"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/AppDelegate.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/ChatView.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/GlanceModel.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/Markdown.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/OllamaClient.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/PanelController.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/ScreenCapture.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/Theme.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/Views.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/main.swift.o"
+        }
+      ],
+      "outputFilePath" : "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.product/Objects.LinkFileList"
+    },
+    "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/swift-version--1AB21518FC5DEDBE.txt" : {
+      "alwaysOutOfDate" : true,
+      "inputs" : [
+        {
+          "kind" : "virtual",
+          "name" : "<swift-get-version>"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Library/Developer/CommandLineTools/usr/bin/swiftc"
+        }
+      ],
+      "outputFilePath" : "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/swift-version--1AB21518FC5DEDBE.txt"
+    }
+  }
+}
