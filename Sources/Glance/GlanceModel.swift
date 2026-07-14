@@ -13,18 +13,23 @@ struct GlanceThread: Codable, Identifiable {
     var created = Date()
     var analysis = ""
     var chat: [ChatMessage] = []
+    // Context windowing: a rolling summary of messages [0..<summarizedCount).
+    var summary = ""
+    var summarizedCount = 0
 }
 
-private struct SavedState: Codable {
-    var threads: [GlanceThread]
-    var currentID: UUID?
+/// Lightweight index entry kept in memory for the thread list + search,
+/// so full thread bodies stay on disk until opened.
+struct ThreadMeta: Codable, Identifiable {
+    var id: UUID
+    var title: String
+    var created: Date
+    var preview: String   // small searchable snippet (title + user messages)
 }
 
-// Legacy single-thread format, migrated on first load.
-private struct LegacyState: Codable {
-    var analysis: String
-    var chat: [ChatMessage]
-}
+// Legacy formats, migrated on first load.
+private struct SavedState: Codable { var threads: [GlanceThread]; var currentID: UUID? }
+private struct LegacyState: Codable { var analysis: String; var chat: [ChatMessage] }
 
 @MainActor
 final class GlanceModel: ObservableObject {
@@ -36,8 +41,12 @@ final class GlanceModel: ObservableObject {
     @Published var chat: [ChatMessage] = []
     @Published var isReplying = false
     @Published var followUps: [String] = []
-    @Published var threads: [GlanceThread] = []
+    @Published var threadMetas: [ThreadMeta] = []
     @Published var currentThreadID: UUID?
+    private var summary = ""
+    private var summarizedCount = 0
+    private let contextWindow = 10        // messages replayed verbatim
+    private let threadCap = 300           // oldest bodies pruned beyond this
     @Published var showThreads = false
     @Published var showSettings = false
 
@@ -50,111 +59,161 @@ final class GlanceModel: ObservableObject {
     private var lastOCR: String?
     private var analysisTask: Task<Void, Never>?
 
-    private static var stateURL: URL {
-        let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+    private static var dir: URL {
+        let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("Glance", isDirectory: true)
-        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        return dir.appendingPathComponent("state.json")
+        try? FileManager.default.createDirectory(at: base.appendingPathComponent("threads"),
+                                                 withIntermediateDirectories: true)
+        return base
+    }
+    private static var indexURL: URL { dir.appendingPathComponent("index.json") }
+    private static func threadURL(_ id: UUID) -> URL {
+        dir.appendingPathComponent("threads/\(id.uuidString).json")
     }
 
     init() {
-        load()
+        migrateIfNeeded()
+        loadIndex()
+        // Reopen the most recent thread, if any.
+        if let meta = threadMetas.max(by: { $0.created < $1.created }) {
+            loadBody(meta.id)
+        }
     }
 
-    // MARK: Persistence & threads
+    // MARK: Persistence (per-thread files + small index)
 
-    private func load() {
-        guard let data = try? Data(contentsOf: Self.stateURL) else { return }
+    /// One-time migration from the old single state.json to per-thread files.
+    private func migrateIfNeeded() {
+        let old = Self.dir.appendingPathComponent("state.json")
+        guard let data = try? Data(contentsOf: old) else { return }
+        var migrated: [GlanceThread] = []
         if let saved = try? JSONDecoder().decode(SavedState.self, from: data) {
-            threads = saved.threads
-            if let id = saved.currentID, let thread = threads.first(where: { $0.id == id }) {
-                currentThreadID = id
-                analysis = thread.analysis
-                chat = thread.chat
-            }
+            migrated = saved.threads
         } else if let legacy = try? JSONDecoder().decode(LegacyState.self, from: data),
                   !legacy.analysis.isEmpty || !legacy.chat.isEmpty {
             var thread = GlanceThread(analysis: legacy.analysis, chat: legacy.chat)
             thread.title = "Earlier conversation"
-            threads = [thread]
-            currentThreadID = thread.id
-            analysis = thread.analysis
-            chat = thread.chat
+            migrated = [thread]
+        }
+        for thread in migrated { writeBody(thread) }
+        threadMetas = migrated.map(meta(for:))
+        writeIndex()
+        try? FileManager.default.removeItem(at: old)
+    }
+
+    private func loadIndex() {
+        guard let data = try? Data(contentsOf: Self.indexURL),
+              let metas = try? JSONDecoder().decode([ThreadMeta].self, from: data) else { return }
+        threadMetas = metas
+    }
+
+    private func writeIndex() {
+        if let data = try? JSONEncoder().encode(threadMetas) {
+            try? data.write(to: Self.indexURL, options: .atomic)
         }
     }
 
-    private func save() {
-        syncCurrentThread()
-        let state = SavedState(threads: threads, currentID: currentThreadID)
-        if let data = try? JSONEncoder().encode(state) {
-            try? data.write(to: Self.stateURL, options: .atomic)
+    private func meta(for thread: GlanceThread) -> ThreadMeta {
+        let userText = thread.chat.filter { $0.role == .user }.map(\.text).joined(separator: " ")
+        let preview = String((thread.title + " " + thread.analysis + " " + userText).prefix(400))
+        return ThreadMeta(id: thread.id, title: thread.title, created: thread.created, preview: preview)
+    }
+
+    private func writeBody(_ thread: GlanceThread) {
+        if let data = try? JSONEncoder().encode(thread) {
+            try? data.write(to: Self.threadURL(thread.id), options: .atomic)
         }
     }
 
-    private func syncCurrentThread() {
-        guard analysis.count + chat.count > 0 else { return }
-        if let idx = threads.firstIndex(where: { $0.id == currentThreadID }) {
-            threads[idx].analysis = analysis
-            threads[idx].chat = chat
-        } else {
-            var thread = GlanceThread(analysis: analysis, chat: chat)
-            threads.append(thread)
-            currentThreadID = thread.id
-            generateTitle(for: thread.id)
-        }
-    }
-
-    func switchTo(threadID: UUID) {
-        syncCurrentThread()
-        guard let thread = threads.first(where: { $0.id == threadID }) else { return }
-        analysisTask?.cancel()
-        isAnalyzing = false
+    private func loadBody(_ id: UUID) {
+        guard let data = try? Data(contentsOf: Self.threadURL(id)),
+              let thread = try? JSONDecoder().decode(GlanceThread.self, from: data) else { return }
         currentThreadID = thread.id
         analysis = thread.analysis
         chat = thread.chat
+        summary = thread.summary
+        summarizedCount = thread.summarizedCount
+    }
+
+    /// Persist the current live thread body + refresh its index entry.
+    private func save() {
+        guard analysis.count + chat.count > 0 else { return }
+        let id = currentThreadID ?? UUID()
+        if currentThreadID == nil { currentThreadID = id }
+        let existingCreated = threadMetas.first(where: { $0.id == id })?.created ?? Date()
+        let existingTitle = threadMetas.first(where: { $0.id == id })?.title
+        var thread = GlanceThread(id: id,
+                                  title: existingTitle ?? "New conversation",
+                                  created: existingCreated,
+                                  analysis: analysis, chat: chat,
+                                  summary: summary, summarizedCount: summarizedCount)
+        let isNew = !threadMetas.contains { $0.id == id }
+        writeBody(thread)
+        if let idx = threadMetas.firstIndex(where: { $0.id == id }) {
+            threadMetas[idx] = meta(for: thread)
+        } else {
+            threadMetas.append(meta(for: thread))
+        }
+        writeIndex()
+        if isNew { generateTitle(for: id) }
+        pruneIfNeeded()
+    }
+
+    /// Cap live thread bodies; delete the oldest beyond the cap.
+    private func pruneIfNeeded() {
+        guard threadMetas.count > threadCap else { return }
+        let sorted = threadMetas.sorted { $0.created > $1.created }
+        for meta in sorted.dropFirst(threadCap) {
+            try? FileManager.default.removeItem(at: Self.threadURL(meta.id))
+        }
+        threadMetas = Array(sorted.prefix(threadCap))
+        writeIndex()
+    }
+
+    func switchTo(threadID: UUID) {
+        save()
+        analysisTask?.cancel()
+        isAnalyzing = false
+        followUps = []
         errorMessage = nil
         showThreads = false
-        save()
+        loadBody(threadID)
     }
 
     func deleteThread(threadID: UUID) {
-        threads.removeAll { $0.id == threadID }
+        try? FileManager.default.removeItem(at: Self.threadURL(threadID))
+        threadMetas.removeAll { $0.id == threadID }
+        writeIndex()
         if currentThreadID == threadID {
             currentThreadID = nil
-            analysis = ""
-            chat = []
+            analysis = ""; chat = []; summary = ""; summarizedCount = 0
             errorMessage = nil
         }
-        save()
     }
 
-    /// Manual reset: archive nothing, wipe the current thread, start fresh.
+    /// Manual reset: delete the current thread, start fresh.
     func reset() {
         analysisTask?.cancel()
-        if let id = currentThreadID { threads.removeAll { $0.id == id } }
-        currentThreadID = nil
-        chat = []
-        followUps = []
-        analysis = ""
-        errorMessage = nil
-        isReplying = false
-        save()
+        if let id = currentThreadID { deleteThread(threadID: id) }
+        clearLive()
         beginAnalysis()
     }
 
     /// Keep the current conversation, start a new one alongside it.
     func newThread() {
-        syncCurrentThread()
+        save()
         analysisTask?.cancel()
+        showThreads = false
+        clearLive()
+        beginAnalysis()
+    }
+
+    private func clearLive() {
         currentThreadID = nil
-        chat = []
-        followUps = []
-        analysis = ""
+        chat = []; followUps = []; analysis = ""
+        summary = ""; summarizedCount = 0
         errorMessage = nil
         isReplying = false
-        showThreads = false
-        save()
-        beginAnalysis()
     }
 
     /// Context-based follow-ups: only when the topic genuinely invites going
@@ -184,29 +243,72 @@ final class GlanceModel: ObservableObject {
         }
     }
 
-    /// Search across all threads (titles + message text).
-    func searchThreads(_ query: String) -> [GlanceThread] {
+    /// Folds messages that have scrolled out of the replay window into the
+    /// rolling summary, so the next turn stays bounded. Runs in the
+    /// background; the context builder self-corrects if it hasn't caught up.
+    private func maintainSummary() {
+        Task {
+            let history = chat.filter { !$0.text.isEmpty }
+            let foldTarget = history.count - contextWindow
+            guard foldTarget > summarizedCount else { return }
+            let toFold = history[summarizedCount..<foldTarget]
+            let transcript = toFold.map { "\($0.role.rawValue): \($0.text)" }.joined(separator: "\n")
+            let prompt = """
+            Update a running summary of an ongoing conversation with the new messages below. Keep it under 150 words, preserving key facts, questions asked, answers given, and decisions. Reply with ONLY the updated summary.
+
+            Current summary: \(summary.isEmpty ? "(none yet)" : summary)
+
+            New messages:
+            \(transcript.prefix(3000))
+            """
+            guard let updated = try? await client.complete(
+                messages: [OllamaMessage(role: "user", content: prompt)]) else { return }
+            let clean = updated.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !clean.isEmpty else { return }
+            // Only commit if we're still on the same thread.
+            summary = clean
+            summarizedCount = foldTarget
+            save()
+        }
+    }
+
+    /// Cheap lexical gate: only spend a model call on tool routing when the
+    /// question shows a signal of needing live/external data. Simple
+    /// screen/knowledge questions skip straight to the model.
+    private func mightNeedExternalTools(_ q: String) -> Bool {
+        let lower = q.lowercased()
+        let signals = [
+            "weather", "temperature", "forecast", "rain", "snow", "humid", "wind",
+            "price", "cost", "stock", "worth", "how much", "exchange", "convert", "currency",
+            "news", "latest", "recent", "today", "tonight", "currently", "current ", "right now",
+            "score", "who won", "election", "define", "definition", "meaning of", "synonym",
+            "population", "capital of", "when did", "when is", "when was", "what year",
+            "how old", "release date", " vs ", "versus", "arxiv", "paper", "hacker news",
+            "earlier", "was i", "this morning", "did i", "what did i"
+        ]
+        return signals.contains { lower.contains($0) }
+    }
+
+    /// Search over the in-memory index (title + preview snippet) — no need
+    /// to load thread bodies from disk.
+    func searchThreads(_ query: String) -> [ThreadMeta] {
         let q = query.lowercased().trimmingCharacters(in: .whitespaces)
-        guard !q.isEmpty else { return threads.sorted { $0.created > $1.created } }
-        return threads.filter { thread in
-            thread.title.lowercased().contains(q)
-            || thread.analysis.lowercased().contains(q)
-            || thread.chat.contains { $0.text.lowercased().contains(q) }
-        }.sorted { $0.created > $1.created }
+        let all = threadMetas.sorted { $0.created > $1.created }
+        guard !q.isEmpty else { return all }
+        return all.filter { $0.title.lowercased().contains(q) || $0.preview.lowercased().contains(q) }
     }
 
     private func generateTitle(for threadID: UUID) {
         Task {
-            guard let idx = threads.firstIndex(where: { $0.id == threadID }) else { return }
-            let seed = String((threads[idx].analysis + " " +
-                               threads[idx].chat.map(\.text).joined(separator: " ")).prefix(600))
+            let seed = String((analysis + " " + chat.map(\.text).joined(separator: " ")).prefix(600))
+            guard !seed.trimmingCharacters(in: .whitespaces).isEmpty else { return }
             let prompt = "Write a 3-6 word title for this conversation. Reply with ONLY the title, no quotes:\n\(seed)"
             if let title = try? await client.complete(messages: [OllamaMessage(role: "user", content: prompt)]) {
                 let clean = title.trimmingCharacters(in: CharacterSet(charactersIn: " \n\"'"))
                 if !clean.isEmpty, clean.count < 60,
-                   let idx = threads.firstIndex(where: { $0.id == threadID }) {
-                    threads[idx].title = clean
-                    save()
+                   let idx = threadMetas.firstIndex(where: { $0.id == threadID }) {
+                    threadMetas[idx].title = clean
+                    writeIndex()
                 }
             }
         }
@@ -271,7 +373,7 @@ final class GlanceModel: ObservableObject {
                     Task { @MainActor in self.analysis += token }
                 }
                 save()
-                if currentThreadID == nil { syncCurrentThread(); save() }
+                if currentThreadID == nil { save() }
             } catch is CancellationError {
                 // superseded by a newer analysis
             } catch {
@@ -314,10 +416,20 @@ final class GlanceModel: ObservableObject {
                     contextBlocks.append(tool)
                 }
 
+                // Context windowing: everything before `summarizedCount` is
+                // represented by the rolling summary; only newer messages are
+                // replayed verbatim, bounding per-turn context regardless of
+                // how long the conversation gets.
+                if summarizedCount > 0, !summary.isEmpty {
+                    contextBlocks.append("[Summary of earlier in this conversation: \(summary)]")
+                }
+
                 var messages: [OllamaMessage] = [
                     OllamaMessage(role: "system", content: Self.chatSystemPrompt)
                 ]
-                for message in chat.dropLast() where !message.text.isEmpty {
+                let history = chat.dropLast().filter { !$0.text.isEmpty }
+                let replayStart = min(summarizedCount, max(0, history.count - 1))
+                for message in history[replayStart...] {
                     messages.append(OllamaMessage(role: message.role == .user ? "user" : "assistant",
                                                   content: message.text))
                 }
@@ -341,6 +453,7 @@ final class GlanceModel: ObservableObject {
                 let reply = chat.last?.text ?? ""
                 if chat.count == 2 { generateTitle(for: currentThreadID ?? UUID()) }
                 generateFollowUps(question: trimmed, answer: reply)
+                maintainSummary()
 
                 // Consolidate long-term memory in the background.
                 if settings.memoryEnabled {
@@ -369,6 +482,10 @@ final class GlanceModel: ObservableObject {
         if let math = KnowledgeTools.calculate(question) {
             return "[\(math)]"
         }
+
+        // Skip the routing model call entirely for questions with no signal of
+        // needing live/external data — they go straight to the model.
+        guard mightNeedExternalTools(question) else { return nil }
 
         let decisionPrompt = """
         A user asked: "\(question)"

@@ -6,7 +6,7 @@ struct ThreadListView: View {
     @ObservedObject var model: GlanceModel
     @State private var query = ""
 
-    private var results: [GlanceThread] { model.searchThreads(query) }
+    private var results: [ThreadMeta] { model.searchThreads(query) }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -28,7 +28,7 @@ struct ThreadListView: View {
             ScrollView {
                 VStack(spacing: 6) {
                     if results.isEmpty {
-                        Text(model.threads.isEmpty ? "No conversations yet" : "No matches")
+                        Text(model.threadMetas.isEmpty ? "No conversations yet" : "No matches")
                             .font(Theme.body)
                             .italic()
                             .foregroundStyle(Theme.textSecondary)
@@ -56,7 +56,7 @@ struct ThreadListView: View {
 }
 
 struct ThreadRow: View {
-    let thread: GlanceThread
+    let thread: ThreadMeta
     let isCurrent: Bool
     let select: () -> Void
     let delete: () -> Void
