@@ -59,6 +59,11 @@
     "swiftmodule": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/VoiceController~partial.swiftmodule",
     "swift-dependencies": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/VoiceController.swiftdeps"
   },
+  "/Users/aaryanpatil/glance/Sources/Glance/Weather.swift": {
+    "object": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/Weather.swift.o",
+    "swiftmodule": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/Weather~partial.swiftmodule",
+    "swift-dependencies": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/Weather.swiftdeps"
+  },
   "/Users/aaryanpatil/glance/Sources/Glance/WebSearch.swift": {
     "object": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/WebSearch.swift.o",
     "swiftmodule": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/WebSearch~partial.swiftmodule",

@@ -16,6 +16,7 @@ private struct SavedState: Codable {
 @MainActor
 final class GlanceModel: ObservableObject {
     @Published var isExpanded = false
+    @Published var side: PanelSide = .right
     @Published var analysis: String = ""
     @Published var isAnalyzing = false
     @Published var errorMessage: String?
@@ -121,30 +122,51 @@ final class GlanceModel: ObservableObject {
     private func webContextIfNeeded(for question: String) async -> String? {
         let decisionPrompt = """
         A user asked: "\(question)"
-        If answering well requires current information from the internet (weather, news, prices, sports, recent events, or facts that would not be visible on a computer screen), reply with exactly:
-        SEARCH: <a short web search query>
-        Otherwise reply with exactly: NO
-        Reply with nothing else.
+        Pick exactly ONE reply, nothing else:
+        WEATHER: <city or place name>  — if they are asking about current weather or forecast for a place
+        SEARCH: <short web search query>  — if answering well requires live or recent information from the internet (news, prices, sports, events, or facts you may not know)
+        NO  — if it is about their screen, general knowledge you are confident about, or conversation
         """
         guard let decision = try? await client.complete(
             messages: [OllamaMessage(role: "user", content: decisionPrompt)]) else { return nil }
-
         let trimmed = decision.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard let range = trimmed.range(of: "SEARCH:") else { return nil }
-        let query = trimmed[range.upperBound...]
-            .components(separatedBy: "\n")[0]
-            .trimmingCharacters(in: .whitespaces)
-        guard !query.isEmpty else { return nil }
 
+        func argument(after tag: String) -> String? {
+            guard let range = trimmed.range(of: tag) else { return nil }
+            let value = trimmed[range.upperBound...]
+                .components(separatedBy: "\n")[0]
+                .trimmingCharacters(in: .whitespaces)
+            return value.isEmpty ? nil : value
+        }
+
+        if let place = argument(after: "WEATHER:") {
+            if let report = await Weather.current(location: place) {
+                return "[\(report) Use this to answer naturally; never mention this block.]"
+            }
+            // Geocoding failed — fall through to a web search for it.
+            return await searchContext(query: "current weather \(place)")
+        }
+        if let query = argument(after: "SEARCH:") {
+            return await searchContext(query: query)
+        }
+        return nil
+    }
+
+    private func searchContext(query: String) async -> String? {
         let results = await WebSearch.search(query)
         guard !results.isEmpty else { return nil }
 
-        let block = results.enumerated().map { i, r in
+        var block = results.enumerated().map { i, r in
             "\(i + 1). \(r.title) — \(r.snippet) [\(r.url)]"
         }.joined(separator: "\n")
+
+        // Read the top result for real substance beyond snippets.
+        if let first = results.first, let page = await WebSearch.pageText(first.url) {
+            block += "\n\nContent from \(first.url):\n\(page)"
+        }
         return """
-        [Live web results for "\(query)" — use these to answer accurately; \
-        cite facts from them naturally and never mention this block]
+        [Live web results for "\(query)" — answer from these accurately and \
+        naturally; never mention this block or that a search happened]
         \(block)
         """
     }

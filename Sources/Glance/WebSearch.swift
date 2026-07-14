@@ -49,6 +49,25 @@ enum WebSearch {
         return results
     }
 
+    /// Fetches a page and returns its readable text (tags stripped), capped.
+    static func pageText(_ urlString: String, maxChars: Int = 1600) async -> String? {
+        guard let url = URL(string: urlString), url.scheme?.hasPrefix("http") == true else { return nil }
+        var request = URLRequest(url: url)
+        request.setValue("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36",
+                         forHTTPHeaderField: "User-Agent")
+        request.timeoutInterval = 8
+        guard let (data, _) = try? await URLSession.shared.data(for: request),
+              var html = String(data: data, encoding: .utf8) else { return nil }
+        for tag in ["script", "style", "nav", "header", "footer", "svg"] {
+            html = html.replacingOccurrences(of: "<\(tag)[^>]*>[\\s\\S]*?</\(tag)>",
+                                             with: " ", options: .regularExpression)
+        }
+        let text = strip(html)
+            .replacingOccurrences(of: "\\s+", with: " ", options: .regularExpression)
+        guard text.count > 100 else { return nil }
+        return String(text.prefix(maxChars))
+    }
+
     private static func matches(of pattern: String, in text: String) -> [[String]] {
         guard let regex = try? NSRegularExpression(pattern: pattern,
                                                    options: [.dotMatchesLineSeparators]) else { return [] }

@@ -68,6 +68,10 @@
         },
         {
           "kind" : "file",
+          "name" : "/Users/aaryanpatil/glance/Sources/Glance/Weather.swift"
+        },
+        {
+          "kind" : "file",
           "name" : "/Users/aaryanpatil/glance/Sources/Glance/WebSearch.swift"
         },
         {
@@ -98,6 +102,7 @@
         "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/Theme.swift.o",
         "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/Views.swift.o",
         "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/VoiceController.swift.o",
+        "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/Weather.swift.o",
         "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/WebSearch.swift.o",
         "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/main.swift.o"
       ],
@@ -185,6 +190,10 @@
         },
         {
           "kind" : "file",
+          "name" : "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/Weather.swift.o"
+        },
+        {
+          "kind" : "file",
           "name" : "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/WebSearch.swift.o"
         },
         {
@@ -209,6 +218,7 @@
         "/Users/aaryanpatil/glance/Sources/Glance/Theme.swift",
         "/Users/aaryanpatil/glance/Sources/Glance/Views.swift",
         "/Users/aaryanpatil/glance/Sources/Glance/VoiceController.swift",
+        "/Users/aaryanpatil/glance/Sources/Glance/Weather.swift",
         "/Users/aaryanpatil/glance/Sources/Glance/WebSearch.swift",
         "/Users/aaryanpatil/glance/Sources/Glance/main.swift"
       ],
@@ -239,6 +249,7 @@
       "/Users/aaryanpatil/glance/Sources/Glance/Theme.swift",
       "/Users/aaryanpatil/glance/Sources/Glance/Views.swift",
       "/Users/aaryanpatil/glance/Sources/Glance/VoiceController.swift",
+      "/Users/aaryanpatil/glance/Sources/Glance/Weather.swift",
       "/Users/aaryanpatil/glance/Sources/Glance/WebSearch.swift",
       "/Users/aaryanpatil/glance/Sources/Glance/main.swift",
       "-I",
@@ -363,6 +374,10 @@
         },
         {
           "kind" : "file",
+          "name" : "/Users/aaryanpatil/glance/Sources/Glance/Weather.swift"
+        },
+        {
+          "kind" : "file",
           "name" : "/Users/aaryanpatil/glance/Sources/Glance/WebSearch.swift"
         },
         {
@@ -422,6 +437,10 @@
         {
           "kind" : "file",
           "name" : "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/VoiceController.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/Weather.swift.o"
         },
         {
           "kind" : "file",

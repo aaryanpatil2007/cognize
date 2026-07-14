@@ -24,26 +24,30 @@ struct EdgeButton: View {
     @State private var hovering = false
 
     var body: some View {
-        Image(systemName: "chevron.left")
+        let onRight = model.side == .right
+        let shape = UnevenRoundedRectangle(
+            topLeadingRadius: onRight ? 10 : 0,
+            bottomLeadingRadius: onRight ? 10 : 0,
+            bottomTrailingRadius: onRight ? 0 : 10,
+            topTrailingRadius: onRight ? 0 : 10)
+        Image(systemName: onRight ? "chevron.left" : "chevron.right")
             .font(.system(size: 9, weight: .semibold))
             .foregroundStyle(hovering ? Theme.textPrimary : Theme.textSecondary)
-            .offset(x: hovering ? -2 : 0)
+            .offset(x: hovering ? (onRight ? -2 : 2) : 0)
             .animation(.easeInOut(duration: 0.15), value: hovering)
             .frame(width: 20, height: 52)
         .background(
-            UnevenRoundedRectangle(topLeadingRadius: 10, bottomLeadingRadius: 10)
+            shape
                 .fill(hovering ? Theme.hover : Color.white)
-                .overlay(
-                    UnevenRoundedRectangle(topLeadingRadius: 10, bottomLeadingRadius: 10)
-                        .strokeBorder(Theme.border, lineWidth: Theme.hairline)
-                )
+                .overlay(shape.strokeBorder(Theme.border, lineWidth: Theme.hairline))
                 .shadow(color: .black.opacity(0.10), radius: 6, y: 2)
         )
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing)
+        .frame(maxWidth: .infinity, maxHeight: .infinity,
+               alignment: onRight ? .trailing : .leading)
         .contentShape(Rectangle())
         .onHover { hovering = $0 }
         .onTapGesture { model.onToggle?() }
-        .help("Open Glance (⌥⌘G)")
+        .help("Open Glance (⌥⌘G) — drag to reposition")
     }
 }
 
@@ -88,7 +92,7 @@ struct SidebarView: View {
         .background(Color.white)
         .overlay(
             Rectangle().fill(Theme.border).frame(width: 1),
-            alignment: .leading
+            alignment: model.side == .right ? .leading : .trailing
         )
     }
 
@@ -97,7 +101,7 @@ struct SidebarView: View {
             Button {
                 model.onToggle?()
             } label: {
-                Image(systemName: "chevron.right")
+                Image(systemName: model.side == .right ? "chevron.right" : "chevron.left")
                     .font(.system(size: 11, weight: .semibold))
                     .foregroundStyle(Theme.textSecondary)
                     .frame(width: 24, height: 24)

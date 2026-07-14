@@ -1,6 +1,10 @@
 import AppKit
 import SwiftUI
 
+enum PanelSide: String {
+    case left, right
+}
+
 /// Borderless panels refuse key status by default, which silently kills
 /// keyboard input in the chat field — force-allow it.
 final class KeyablePanel: NSPanel {
@@ -8,8 +12,9 @@ final class KeyablePanel: NSPanel {
 }
 
 /// Owns the edge-docked NSPanel. Collapsed: a small floating arrow button
-/// hugging the right screen edge (vertically centered). Expanded: a
-/// full-height 380pt sidebar.
+/// on either screen edge, draggable anywhere along it. Expanded: a
+/// full-height sidebar on that edge. Dragging either state across the
+/// screen re-docks it to the nearest edge; position persists.
 @MainActor
 final class PanelController {
     static let buttonWidth: CGFloat = 26
@@ -20,43 +25,63 @@ final class PanelController {
     let model = GlanceModel()
 
     private(set) var isExpanded = false
+    private var side: PanelSide {
+        didSet { UserDefaults.standard.set(side.rawValue, forKey: "panelSide") }
+    }
+    private var buttonY: CGFloat {
+        didSet { UserDefaults.standard.set(Double(buttonY), forKey: "panelButtonY") }
+    }
+    private var isProgrammaticMove = false
+    private var snapTimer: Timer?
+
+    private static var screenFrame: NSRect {
+        (NSScreen.main ?? NSScreen.screens[0]).visibleFrame
+    }
 
     init() {
-        panel = KeyablePanel(contentRect: Self.collapsedFrame(),
-                        styleMask: [.borderless, .nonactivatingPanel, .fullSizeContentView],
-                        backing: .buffered,
-                        defer: false)
+        let defaults = UserDefaults.standard
+        side = PanelSide(rawValue: defaults.string(forKey: "panelSide") ?? "") ?? .right
+        let savedY = defaults.double(forKey: "panelButtonY")
+        buttonY = savedY != 0 ? savedY : Self.screenFrame.midY - Self.buttonHeight / 2
+
+        panel = KeyablePanel(contentRect: .zero,
+                             styleMask: [.borderless, .nonactivatingPanel, .fullSizeContentView],
+                             backing: .buffered,
+                             defer: false)
         panel.level = .floating
         panel.isOpaque = false
         panel.backgroundColor = .clear
         panel.hasShadow = true
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
-        panel.isMovableByWindowBackground = false
+        panel.isMovableByWindowBackground = true
         panel.hidesOnDeactivate = false
         panel.becomesKeyOnlyIfNeeded = false
 
         model.onToggle = { [weak self] in self?.toggle() }
+        model.side = side
 
         let host = NSHostingView(rootView: RootView(model: model))
-        host.frame = NSRect(origin: .zero, size: panel.frame.size)
         host.autoresizingMask = [.width, .height]
         panel.contentView = host
+        setFrame(collapsedFrame(), animated: false)
+
+        NotificationCenter.default.addObserver(forName: NSWindow.didMoveNotification,
+                                               object: panel, queue: .main) { [weak self] _ in
+            Task { @MainActor in self?.panelDidMove() }
+        }
     }
 
-    private static func collapsedFrame() -> NSRect {
-        let vis = (NSScreen.main ?? NSScreen.screens[0]).visibleFrame
-        return NSRect(x: vis.maxX - buttonWidth,
-                      y: vis.midY - buttonHeight / 2,
-                      width: buttonWidth,
-                      height: buttonHeight)
+    private func collapsedFrame() -> NSRect {
+        let vis = Self.screenFrame
+        let y = min(max(buttonY, vis.minY + 8), vis.maxY - Self.buttonHeight - 8)
+        let x = side == .right ? vis.maxX - Self.buttonWidth : vis.minX
+        return NSRect(x: x, y: y, width: Self.buttonWidth, height: Self.buttonHeight)
     }
 
-    private static func expandedFrame() -> NSRect {
-        let vis = (NSScreen.main ?? NSScreen.screens[0]).visibleFrame
-        return NSRect(x: vis.maxX - expandedWidth,
-                      y: vis.minY,
-                      width: expandedWidth,
-                      height: vis.height)
+    private func expandedFrame() -> NSRect {
+        let vis = Self.screenFrame
+        let x = side == .right ? vis.maxX - Self.expandedWidth : vis.minX
+        return NSRect(x: x, y: vis.minY, width: Self.expandedWidth, height: vis.height)
     }
 
     func show() {
@@ -77,7 +102,7 @@ final class PanelController {
         guard !isExpanded else { return }
         isExpanded = true
         model.isExpanded = true
-        animate(to: Self.expandedFrame())
+        setFrame(expandedFrame(), animated: true)
         panel.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
         model.panelOpened()
@@ -87,14 +112,47 @@ final class PanelController {
         guard isExpanded else { return }
         isExpanded = false
         model.isExpanded = false
-        animate(to: Self.collapsedFrame())
+        setFrame(collapsedFrame(), animated: true)
     }
 
-    private func animate(to target: NSRect) {
-        NSAnimationContext.runAnimationGroup { ctx in
-            ctx.duration = 0.28
-            ctx.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
-            panel.animator().setFrame(target, display: true)
+    // MARK: Drag re-docking
+
+    /// Fired continuously while the user drags the window; once the mouse
+    /// is released, snap to the nearest screen edge and persist.
+    private func panelDidMove() {
+        guard !isProgrammaticMove else { return }
+        snapTimer?.invalidate()
+        snapTimer = Timer.scheduledTimer(withTimeInterval: 0.05, repeats: true) { [weak self] timer in
+            if NSEvent.pressedMouseButtons == 0 {
+                timer.invalidate()
+                Task { @MainActor in self?.snapToEdge() }
+            }
+        }
+    }
+
+    private func snapToEdge() {
+        let vis = Self.screenFrame
+        side = panel.frame.midX < vis.midX ? .left : .right
+        model.side = side
+        if !isExpanded {
+            buttonY = panel.frame.origin.y
+        }
+        setFrame(isExpanded ? expandedFrame() : collapsedFrame(), animated: true)
+    }
+
+    private func setFrame(_ target: NSRect, animated: Bool) {
+        isProgrammaticMove = true
+        if animated {
+            NSAnimationContext.runAnimationGroup({ ctx in
+                ctx.duration = 0.32
+                ctx.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+                panel.animator().setFrame(target, display: true)
+            }, completionHandler: { [weak self] in
+                Task { @MainActor in self?.isProgrammaticMove = false }
+            })
+        } else {
+            panel.setFrame(target, display: true)
+            isProgrammaticMove = false
         }
     }
 }
