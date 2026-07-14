@@ -3,15 +3,15 @@ import SwiftUI
 
 /// A floating, centered quick-ask input (⌥Space). Type a question, press
 /// Enter, and the answer streams inline. Questions go through the SHARED
-/// GlanceModel, so every spotlight exchange is saved into the current
+/// CognizeModel, so every spotlight exchange is saved into the current
 /// thread — open the full panel and the conversation is right there.
 @MainActor
 final class SpotlightController {
     private var panel: NSPanel?
-    private let model: GlanceModel
+    private let model: CognizeModel
     private let openPanel: () -> Void
 
-    init(model: GlanceModel, openPanel: @escaping () -> Void) {
+    init(model: CognizeModel, openPanel: @escaping () -> Void) {
         self.model = model
         self.openPanel = openPanel
     }
@@ -60,7 +60,7 @@ final class SpotlightController {
 }
 
 struct SpotlightView: View {
-    @ObservedObject var model: GlanceModel
+    @ObservedObject var model: CognizeModel
     let onClose: () -> Void
     let onContinue: () -> Void
     @State private var draft = ""
@@ -80,7 +80,7 @@ struct SpotlightView: View {
                 Image(systemName: "sparkle")
                     .font(.system(size: 15, weight: .medium))
                     .foregroundStyle(Theme.accent)
-                TextField("Ask Glance anything…", text: $draft)
+                TextField("Ask Cognize anything…", text: $draft)
                     .textFieldStyle(.plain)
                     .font(.system(size: 18, weight: .regular))
                     .foregroundStyle(Theme.textPrimary)
@@ -124,7 +124,7 @@ struct SpotlightView: View {
                     Spacer()
                     Button(action: onContinue) {
                         HStack(spacing: 5) {
-                            Text("Continue in Glance")
+                            Text("Continue in Cognize")
                             Image(systemName: "arrow.up.right")
                         }
                         .font(.system(size: 11.5, weight: .medium))

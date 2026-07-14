@@ -38,7 +38,7 @@ struct ThreadMessageView: View {
 
 /// Pinned input bar at the bottom of the panel.
 struct ChatInputBar: View {
-    @ObservedObject var model: GlanceModel
+    @ObservedObject var model: CognizeModel
     @State private var draft = ""
     @FocusState private var focused: Bool
 

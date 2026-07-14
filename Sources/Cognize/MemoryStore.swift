@@ -25,7 +25,7 @@ final class MemoryStore {
 
     private static var fileURL: URL {
         let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("Glance", isDirectory: true)
+            .appendingPathComponent("Cognize", isDirectory: true)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         return dir.appendingPathComponent("memories.json")
     }

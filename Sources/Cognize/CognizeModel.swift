@@ -7,7 +7,7 @@ struct ChatMessage: Identifiable, Equatable, Codable {
     var text: String
 }
 
-struct GlanceThread: Codable, Identifiable {
+struct CognizeThread: Codable, Identifiable {
     var id = UUID()
     var title = "New conversation"
     var created = Date()
@@ -28,11 +28,11 @@ struct ThreadMeta: Codable, Identifiable {
 }
 
 // Legacy formats, migrated on first load.
-private struct SavedState: Codable { var threads: [GlanceThread]; var currentID: UUID? }
+private struct SavedState: Codable { var threads: [CognizeThread]; var currentID: UUID? }
 private struct LegacyState: Codable { var analysis: String; var chat: [ChatMessage] }
 
 @MainActor
-final class GlanceModel: ObservableObject {
+final class CognizeModel: ObservableObject {
     @Published var isExpanded = false
     @Published var side: PanelSide = .right
     @Published var analysis: String = ""
@@ -61,7 +61,7 @@ final class GlanceModel: ObservableObject {
 
     private static var dir: URL {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("Glance", isDirectory: true)
+            .appendingPathComponent("Cognize", isDirectory: true)
         try? FileManager.default.createDirectory(at: base.appendingPathComponent("threads"),
                                                  withIntermediateDirectories: true)
         return base
@@ -86,12 +86,12 @@ final class GlanceModel: ObservableObject {
     private func migrateIfNeeded() {
         let old = Self.dir.appendingPathComponent("state.json")
         guard let data = try? Data(contentsOf: old) else { return }
-        var migrated: [GlanceThread] = []
+        var migrated: [CognizeThread] = []
         if let saved = try? JSONDecoder().decode(SavedState.self, from: data) {
             migrated = saved.threads
         } else if let legacy = try? JSONDecoder().decode(LegacyState.self, from: data),
                   !legacy.analysis.isEmpty || !legacy.chat.isEmpty {
-            var thread = GlanceThread(analysis: legacy.analysis, chat: legacy.chat)
+            var thread = CognizeThread(analysis: legacy.analysis, chat: legacy.chat)
             thread.title = "Earlier conversation"
             migrated = [thread]
         }
@@ -113,13 +113,13 @@ final class GlanceModel: ObservableObject {
         }
     }
 
-    private func meta(for thread: GlanceThread) -> ThreadMeta {
+    private func meta(for thread: CognizeThread) -> ThreadMeta {
         let userText = thread.chat.filter { $0.role == .user }.map(\.text).joined(separator: " ")
         let preview = String((thread.title + " " + thread.analysis + " " + userText).prefix(400))
         return ThreadMeta(id: thread.id, title: thread.title, created: thread.created, preview: preview)
     }
 
-    private func writeBody(_ thread: GlanceThread) {
+    private func writeBody(_ thread: CognizeThread) {
         if let data = try? JSONEncoder().encode(thread) {
             try? data.write(to: Self.threadURL(thread.id), options: .atomic)
         }
@@ -127,7 +127,7 @@ final class GlanceModel: ObservableObject {
 
     private func loadBody(_ id: UUID) {
         guard let data = try? Data(contentsOf: Self.threadURL(id)),
-              let thread = try? JSONDecoder().decode(GlanceThread.self, from: data) else { return }
+              let thread = try? JSONDecoder().decode(CognizeThread.self, from: data) else { return }
         currentThreadID = thread.id
         analysis = thread.analysis
         chat = thread.chat
@@ -142,7 +142,7 @@ final class GlanceModel: ObservableObject {
         if currentThreadID == nil { currentThreadID = id }
         let existingCreated = threadMetas.first(where: { $0.id == id })?.created ?? Date()
         let existingTitle = threadMetas.first(where: { $0.id == id })?.title
-        var thread = GlanceThread(id: id,
+        var thread = CognizeThread(id: id,
                                   title: existingTitle ?? "New conversation",
                                   created: existingCreated,
                                   analysis: analysis, chat: chat,
@@ -317,7 +317,7 @@ final class GlanceModel: ObservableObject {
     // MARK: Prompts
 
     static let analysisPrompt = """
-    You are Glance, an on-screen copilot that can see the user's screen right now. Write a briefing in Markdown, tailored ENTIRELY to what is actually on their screen — decide the structure yourself.
+    You are Cognize, an on-screen copilot that can see the user's screen right now. Write a briefing in Markdown, tailored ENTIRELY to what is actually on their screen — decide the structure yourself.
 
     Rules for structure:
     - Start with one bold, vivid sentence beginning with "Your screen" (e.g. "Your screen shows a half-finished pull request with a failing type check.").
@@ -335,7 +335,7 @@ final class GlanceModel: ObservableObject {
     """
 
     static let chatSystemPrompt = """
-    You are Glance, a concise, expert assistant who naturally sees the user's screen at all times. Answer questions about anything visible. When an answer has real structure, use rich Markdown: `##` section headings named for the content, bullet lists, and — only for genuine multi-step processes — a fenced `flow` code block with lines like `Meaningful label -> Meaningful label` (2-5 real words per label, never bare numbers). You may also include a fenced code block with language `actions` containing lines `OPEN <url>` or `COPY <text>` when offering the user a link to visit or text worth copying — these render as buttons. Short answers should just be a sentence or two, unadorned. For ANY math, physics, chemistry, or other technical/quantitative content: write every formula and equation in LaTeX, and put each important equation or step on its own line delimited by $$ ... $$ (these render as real typeset math). Solve problems step by step — state the approach, show each transformation as its own $$ line with a short plain-language reason, then give the final answer. Do not write math as plain ASCII like "x^2" or "sqrt(2)"; use proper LaTeX ($x^2$, $\\sqrt{2}$). Speak in second person ("your screen", "your code", "your tab"). NEVER mention screenshots, images, captures, "the image", or how you see the screen — you just see it.
+    You are Cognize, a concise, expert assistant who naturally sees the user's screen at all times. Answer questions about anything visible. When an answer has real structure, use rich Markdown: `##` section headings named for the content, bullet lists, and — only for genuine multi-step processes — a fenced `flow` code block with lines like `Meaningful label -> Meaningful label` (2-5 real words per label, never bare numbers). You may also include a fenced code block with language `actions` containing lines `OPEN <url>` or `COPY <text>` when offering the user a link to visit or text worth copying — these render as buttons. Short answers should just be a sentence or two, unadorned. For ANY math, physics, chemistry, or other technical/quantitative content: write every formula and equation in LaTeX, and put each important equation or step on its own line delimited by $$ ... $$ (these render as real typeset math). Solve problems step by step — state the approach, show each transformation as its own $$ line with a short plain-language reason, then give the final answer. Do not write math as plain ASCII like "x^2" or "sqrt(2)"; use proper LaTeX ($x^2$, $\\sqrt{2}$). Speak in second person ("your screen", "your code", "your tab"). NEVER mention screenshots, images, captures, "the image", or how you see the screen — you just see it.
     """
 
     // MARK: Analysis
@@ -548,7 +548,7 @@ final class GlanceModel: ObservableObject {
         }
         if trimmed.hasPrefix("HISTORY") {
             if let timeline = screenHistory.contextBlock() { return wrap(timeline) }
-            return "[The user's screen timeline is empty — screen history may be disabled in settings. Say you don't have a record of earlier activity and suggest enabling Screen History in Glance's settings.]"
+            return "[The user's screen timeline is empty — screen history may be disabled in settings. Say you don't have a record of earlier activity and suggest enabling Screen History in Cognize's settings.]"
         }
         if let query = argument(after: "SEARCH:") {
             return await searchContext(query: query)

@@ -22,7 +22,7 @@ final class PanelController {
     static let expandedWidth: CGFloat = 380
 
     private let panel: NSPanel
-    let model = GlanceModel()
+    let model = CognizeModel()
 
     private(set) var isExpanded = false
     private var side: PanelSide {

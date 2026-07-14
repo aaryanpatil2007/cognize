@@ -29,7 +29,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     /// ⌥⌘S: grab the current selection (via a synthesized ⌘C) and ask
-    /// Glance about just that text.
+    /// Cognize about just that text.
     private func askAboutSelection() {
         let pasteboard = NSPasteboard.general
         let saved = pasteboard.string(forType: .string)

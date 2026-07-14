@@ -9,7 +9,7 @@ enum CaptureError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .permissionDenied:
-            return "Screen Recording permission is required. Enable it in System Settings → Privacy & Security → Screen Recording, then relaunch Glance."
+            return "Screen Recording permission is required. Enable it in System Settings → Privacy & Security → Screen Recording, then relaunch Cognize."
         case .noDisplay:
             return "No display found to capture."
         }
@@ -52,7 +52,7 @@ enum ScreenCapture {
         return joined.count > 20 ? String(joined.prefix(4000)) : nil
     }
 
-    /// One-shot screenshot of the main display, excluding Glance's own
+    /// One-shot screenshot of the main display, excluding Cognize's own
     /// windows, downscaled and JPEG-encoded for the model.
     static func captureJPEGBase64(maxDimension: CGFloat = 1440) async throws -> String {
         let cgImage = try await captureCGImage(maxDimension: maxDimension)

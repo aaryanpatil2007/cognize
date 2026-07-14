@@ -9,7 +9,7 @@ private func voiceLabel(_ voice: AVSpeechSynthesisVoice) -> String {
 // MARK: - Past conversations
 
 struct ThreadListView: View {
-    @ObservedObject var model: GlanceModel
+    @ObservedObject var model: CognizeModel
     @State private var query = ""
 
     private var results: [ThreadMeta] { model.searchThreads(query) }
@@ -115,7 +115,7 @@ struct ThreadRow: View {
 // MARK: - Settings
 
 struct SettingsView: View {
-    @ObservedObject var model: GlanceModel
+    @ObservedObject var model: CognizeModel
     @ObservedObject private var settings = AppSettings.shared
     @State private var memoryCount = 0
 

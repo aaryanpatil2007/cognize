@@ -3,7 +3,7 @@ import SwiftUI
 
 /// Hold-Option push-to-talk. Holding the Option key alone (≥0.35s) opens a
 /// small listening overlay at the bottom of the screen; releasing Option
-/// sends the transcript to Glance and expands the panel with the answer.
+/// sends the transcript to Cognize and expands the panel with the answer.
 @MainActor
 final class VoiceController {
     private let speech = SpeechRecognizer()

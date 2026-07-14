@@ -3,7 +3,7 @@ import SwiftUI
 // MARK: - Root
 
 struct RootView: View {
-    @ObservedObject var model: GlanceModel
+    @ObservedObject var model: CognizeModel
 
     var body: some View {
         Group {
@@ -20,7 +20,7 @@ struct RootView: View {
 // MARK: - Collapsed edge button (small, vertically centered)
 
 struct EdgeButton: View {
-    @ObservedObject var model: GlanceModel
+    @ObservedObject var model: CognizeModel
     @State private var hovering = false
 
     var body: some View {
@@ -47,14 +47,14 @@ struct EdgeButton: View {
         .contentShape(Rectangle())
         .onHover { hovering = $0 }
         .onTapGesture { model.onToggle?() }
-        .help("Open Glance (⌥⌘G) — drag to reposition")
+        .help("Open Cognize (⌥⌘G) — drag to reposition")
     }
 }
 
 // MARK: - Expanded sidebar
 
 struct SidebarView: View {
-    @ObservedObject var model: GlanceModel
+    @ObservedObject var model: CognizeModel
 
     var body: some View {
         VStack(spacing: 0) {
@@ -127,7 +127,7 @@ struct SidebarView: View {
             .help("Collapse")
 
             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text("Glance")
+                Text("Cognize")
                     .font(.custom("Snell Roundhand", size: 21).weight(.bold))
                     .foregroundStyle(Theme.textPrimary)
                 Text(model.isAnalyzing ? "reading your screen…" : "⌥⌘G")

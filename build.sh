@@ -1,22 +1,22 @@
 #!/bin/zsh
-# Build Glance.app — a proper bundle so macOS grants Screen Recording
+# Build Cognize.app — a proper bundle so macOS grants Screen Recording
 # permission to the app itself (not your terminal).
 set -e
 cd "$(dirname "$0")"
 
 swift build -c release
 
-APP=Glance.app
+APP=Cognize.app
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS"
-cp .build/release/Glance "$APP/Contents/MacOS/Glance"
+cp .build/release/Cognize "$APP/Contents/MacOS/Cognize"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
 
-# Sign with the stable self-signed "Glance Self-Signed" identity if present,
+# Sign with the stable self-signed "Cognize Self-Signed" identity if present,
 # so macOS keeps Screen Recording / Mic / Accessibility grants across rebuilds.
 # Falls back to ad-hoc signing (permissions reset each build) if it's missing.
-if security find-identity -p codesigning | grep -q "Glance Self-Signed"; then
-    codesign --force --deep --sign "Glance Self-Signed" "$APP"
+if security find-identity -p codesigning | grep -q "Cognize Self-Signed"; then
+    codesign --force --deep --sign "Cognize Self-Signed" "$APP"
     echo "Signed with stable identity — permissions will persist."
 else
     codesign --force --deep --sign - "$APP"
