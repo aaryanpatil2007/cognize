@@ -54,19 +54,32 @@ struct SidebarView: View {
         VStack(spacing: 0) {
             header
             Divider().overlay(Theme.border)
-            ScrollView {
-                VStack(alignment: .leading, spacing: 12) {
-                    if let error = model.errorMessage {
-                        ErrorCard(message: error) { model.beginAnalysis() }
-                    } else {
-                        AnalysisView(markdown: model.analysis, isLoading: model.isAnalyzing)
+            ScrollViewReader { proxy in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 12) {
+                        if let error = model.errorMessage {
+                            ErrorCard(message: error) { model.beginAnalysis() }
+                        } else {
+                            AnalysisView(markdown: model.analysis, isLoading: model.isAnalyzing)
+                        }
+                        ForEach(model.chat) { message in
+                            ThreadMessageView(message: message)
+                        }
+                        Color.clear.frame(height: 1).id("thread-bottom")
                     }
+                    .padding(16)
                 }
-                .padding(16)
+                .background(Theme.bgSecondary)
+                .onChange(of: model.chat.last?.text) {
+                    proxy.scrollTo("thread-bottom", anchor: .bottom)
+                }
+                .onChange(of: model.analysis) {
+                    if model.chat.isEmpty { return }
+                    proxy.scrollTo("thread-bottom", anchor: .bottom)
+                }
             }
-            .background(Theme.bgSecondary)
             Divider().overlay(Theme.border)
-            ChatView(model: model)
+            ChatInputBar(model: model)
         }
         .background(Color.white)
         .overlay(

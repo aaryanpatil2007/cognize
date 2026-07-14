@@ -1,15 +1,15 @@
 version: "Apple Swift version 6.1.2 (swiftlang-6.1.2.1.2 clang-1700.0.13.5)"
 options: "3e3b6b6dd8c23800c8c3aac1c1e2d856b6c6323ad7564e81f15ef75b9da622f0"
-build_start_time: [1784057079, 220785000]
-build_end_time: [1784057081, 357136000]
+build_start_time: [1784057346, 697538000]
+build_end_time: [1784057349, 30465000]
 inputs:
   "/Users/aaryanpatil/glance/Sources/Glance/AppDelegate.swift": [1784055702, 302392597]
-  "/Users/aaryanpatil/glance/Sources/Glance/ChatView.swift": [1784056379, 980061696]
-  "/Users/aaryanpatil/glance/Sources/Glance/GlanceModel.swift": [1784057058, 671580058]
+  "/Users/aaryanpatil/glance/Sources/Glance/ChatView.swift": [1784057311, 821515536]
+  "/Users/aaryanpatil/glance/Sources/Glance/GlanceModel.swift": [1784057325, 308531612]
   "/Users/aaryanpatil/glance/Sources/Glance/Markdown.swift": [1784057061, 706072950]
   "/Users/aaryanpatil/glance/Sources/Glance/OllamaClient.swift": [1784055499, 803619897]
   "/Users/aaryanpatil/glance/Sources/Glance/PanelController.swift": [1784057030, 453518250]
   "/Users/aaryanpatil/glance/Sources/Glance/ScreenCapture.swift": [1784055486, 255408810]
   "/Users/aaryanpatil/glance/Sources/Glance/Theme.swift": [1784056286, 271132535]
-  "/Users/aaryanpatil/glance/Sources/Glance/Views.swift": [1784056757, 426778854]
+  "/Users/aaryanpatil/glance/Sources/Glance/Views.swift": [1784057292, 475999423]
   "/Users/aaryanpatil/glance/Sources/Glance/main.swift": [1784055448, 31976586]
