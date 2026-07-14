@@ -1,6 +1,12 @@
 import AppKit
 import SwiftUI
 
+/// Borderless panels refuse key status by default, which silently kills
+/// keyboard input in the chat field — force-allow it.
+final class KeyablePanel: NSPanel {
+    override var canBecomeKey: Bool { true }
+}
+
 /// Owns the edge-docked NSPanel. Collapsed: a small floating arrow button
 /// hugging the right screen edge (vertically centered). Expanded: a
 /// full-height 380pt sidebar.
@@ -16,7 +22,7 @@ final class PanelController {
     private(set) var isExpanded = false
 
     init() {
-        panel = NSPanel(contentRect: Self.collapsedFrame(),
+        panel = KeyablePanel(contentRect: Self.collapsedFrame(),
                         styleMask: [.borderless, .nonactivatingPanel, .fullSizeContentView],
                         backing: .buffered,
                         defer: false)
@@ -27,7 +33,7 @@ final class PanelController {
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
         panel.isMovableByWindowBackground = false
         panel.hidesOnDeactivate = false
-        panel.becomesKeyOnlyIfNeeded = true
+        panel.becomesKeyOnlyIfNeeded = false
 
         model.onToggle = { [weak self] in self?.toggle() }
 

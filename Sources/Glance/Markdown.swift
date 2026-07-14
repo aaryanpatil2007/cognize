@@ -50,9 +50,12 @@ enum Markdown {
                     if codeLang == "flow" {
                         let edges = codeLines.compactMap { line -> FlowEdge? in
                             let parts = line.components(separatedBy: "->")
-                            guard parts.count >= 2 else { return nil }
-                            return FlowEdge(from: parts[0].trimmingCharacters(in: .whitespaces),
-                                            to: parts[1].trimmingCharacters(in: .whitespaces))
+                                .map { $0.trimmingCharacters(in: .whitespaces) }
+                            guard parts.count >= 2,
+                                  !parts[0].isEmpty, !parts[1].isEmpty,
+                                  parts[0].rangeOfCharacter(from: .letters) != nil,
+                                  parts[1].rangeOfCharacter(from: .letters) != nil else { return nil }
+                            return FlowEdge(from: parts[0], to: parts[1])
                         }
                         blocks.append(edges.isEmpty ? .code(codeLines.joined(separator: "\n")) : .flow(edges))
                     } else {
