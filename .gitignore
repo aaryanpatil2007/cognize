@@ -1,0 +1,4 @@
+.build/
+Glance.app/
+*.p12
+*.pem

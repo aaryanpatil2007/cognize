@@ -1,4 +1,0 @@
-module SwiftMath {
-    header "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/SwiftMath.build/SwiftMath-Swift.h"
-    requires objc
-}
