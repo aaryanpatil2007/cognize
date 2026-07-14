@@ -11,6 +11,9 @@ rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS"
 cp .build/release/Cognize "$APP/Contents/MacOS/Cognize"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
+mkdir -p "$APP/Contents/Resources"
+cp Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
+cp Resources/logo.png "$APP/Contents/Resources/logo.png"
 
 # Sign with the stable self-signed "Cognize Self-Signed" identity if present,
 # so macOS keeps Screen Recording / Mic / Accessibility grants across rebuilds.

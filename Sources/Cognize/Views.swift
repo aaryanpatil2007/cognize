@@ -126,6 +126,7 @@ struct SidebarView: View {
             .buttonStyle(HoverButtonStyle())
             .help("Collapse")
 
+            LogoMark(size: 18)
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text("Cognize")
                     .font(.custom("Snell Roundhand", size: 21).weight(.bold))

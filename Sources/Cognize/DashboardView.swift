@@ -50,10 +50,7 @@ struct DashboardView: View {
     private var sidebar: some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 8) {
-                ZStack {
-                    RoundedRectangle(cornerRadius: 8).fill(Theme.accent).frame(width: 26, height: 26)
-                    Image(systemName: "eye.fill").font(.system(size: 12, weight: .bold)).foregroundStyle(.white)
-                }
+                LogoMark(size: 26, tint: nil)
                 Text("Cognize")
                     .font(.custom("Snell Roundhand", size: 22).weight(.bold))
                     .foregroundStyle(Theme.textPrimary)

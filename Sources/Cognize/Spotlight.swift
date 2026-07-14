@@ -77,9 +77,7 @@ struct SpotlightView: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 12) {
-                Image(systemName: "sparkle")
-                    .font(.system(size: 15, weight: .medium))
-                    .foregroundStyle(Theme.accent)
+                LogoMark(size: 20)
                 TextField("Ask Cognize anything…", text: $draft)
                     .textFieldStyle(.plain)
                     .font(.system(size: 18, weight: .regular))
