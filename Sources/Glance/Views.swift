@@ -69,6 +69,10 @@ struct SidebarView: View {
                             AnalysisView(markdown: model.analysis, isLoading: model.isAnalyzing)
                         }
                         ForEach(model.chat) { message in
+                            if message.role == .user {
+                                WavyDivider()
+                                    .transition(.opacity)
+                            }
                             ThreadMessageView(message: message)
                                 .transition(.opacity)
                         }
@@ -233,12 +237,7 @@ struct SectionCard: View {
             }
             ForEach(section.blocks) { block in
                 if isLede, case .paragraph(let text) = block {
-                    // Opening line gets an editorial serif treatment.
-                    Text(Markdown.inline(text))
-                        .font(.system(size: 15, weight: .medium, design: .serif))
-                        .lineSpacing(5)
-                        .foregroundStyle(Theme.textPrimary)
-                        .textSelection(.enabled)
+                    LedeText(text: text)
                 } else {
                     BlockView(block: block)
                 }
@@ -307,6 +306,57 @@ struct BlockView: View {
                     .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Theme.border, lineWidth: 1)))
                 .textSelection(.enabled)
         }
+    }
+}
+
+/// Editorial lede: a large serif drop cap followed by the serif opening line.
+struct LedeText: View {
+    let text: String
+
+    var body: some View {
+        let trimmed = text.trimmingCharacters(in: .whitespaces)
+        if let first = trimmed.first, first.isLetter {
+            HStack(alignment: .top, spacing: 7) {
+                Text(String(first))
+                    .font(.system(size: 34, weight: .semibold, design: .serif))
+                    .foregroundStyle(Theme.textPrimary)
+                    .padding(.top, -4)
+                Text(Markdown.inline(String(trimmed.dropFirst())))
+                    .font(.system(size: 15, weight: .medium, design: .serif))
+                    .lineSpacing(5)
+                    .foregroundStyle(Theme.textPrimary)
+                    .textSelection(.enabled)
+                    .padding(.top, 2)
+            }
+        } else {
+            Text(Markdown.inline(trimmed))
+                .font(.system(size: 15, weight: .medium, design: .serif))
+                .lineSpacing(5)
+                .foregroundStyle(Theme.textPrimary)
+                .textSelection(.enabled)
+        }
+    }
+}
+
+/// A gently hand-drawn divider: a low-amplitude sine wave in hairline gray.
+struct WavyDivider: View {
+    var body: some View {
+        Canvas { context, size in
+            var path = Path()
+            let midY = size.height / 2
+            let amplitude: CGFloat = 1.6
+            let wavelength: CGFloat = 26
+            path.move(to: CGPoint(x: 0, y: midY))
+            var x: CGFloat = 0
+            while x <= size.width {
+                let y = midY + sin(x / wavelength * .pi * 2) * amplitude
+                path.addLine(to: CGPoint(x: x, y: y))
+                x += 2
+            }
+            context.stroke(path, with: .color(Theme.border), lineWidth: 1)
+        }
+        .frame(height: 8)
+        .padding(.horizontal, 24)
     }
 }
 
