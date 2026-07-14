@@ -41,9 +41,10 @@ final class SpotlightController {
             model: model,
             onClose: { [weak self] in self?.close() },
             onContinue: { [weak self] in self?.continueInPanel() }))
-        panel.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
+        panel.makeKeyAndOrderFront(nil)
         self.panel = panel
+        DispatchQueue.main.async { panel.makeKey() }
     }
 
     func close() {

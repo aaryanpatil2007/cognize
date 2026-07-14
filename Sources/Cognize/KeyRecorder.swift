@@ -13,6 +13,7 @@ struct KeyChordRecorder: View {
     @State private var recording = false
     @State private var testLit = false
     @State private var monitors: [Any] = []
+    @State private var recordMonitor: Any?
 
     var body: some View {
         HStack(spacing: 12) {
@@ -60,23 +61,24 @@ struct KeyChordRecorder: View {
 
     private func startRecording() {
         recording = true
-        let m = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
+        recordMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
             capture(event)
-            return nil   // swallow the event while recording
+            return nil   // swallow keystrokes only while actively recording
         }
-        if let m { monitors.append(m) }
     }
 
     private func stopRecording() {
         recording = false
+        if let recordMonitor { NSEvent.removeMonitor(recordMonitor) }
+        recordMonitor = nil
     }
 
     private func capture(_ event: NSEvent) {
+        // Escape (53) or a bare key with no modifiers cancels recording.
         let mods = carbonModifiers(from: event.modifierFlags)
-        // Require at least one modifier for a global hotkey (except function-only combos).
-        guard mods != 0 else { return }
+        guard mods != 0, event.keyCode != 53 else { stopRecording(); return }
         chord = KeyChord(keyCode: Int(event.keyCode), modifiers: mods)
-        recording = false
+        stopRecording()
         onChange()
     }
 
@@ -102,6 +104,8 @@ struct KeyChordRecorder: View {
     private func teardown() {
         for m in monitors { NSEvent.removeMonitor(m) }
         monitors = []
+        if let recordMonitor { NSEvent.removeMonitor(recordMonitor) }
+        recordMonitor = nil
     }
 }
 

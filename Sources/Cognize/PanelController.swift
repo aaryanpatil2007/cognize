@@ -142,9 +142,12 @@ final class PanelController {
         isExpanded = true
         model.isExpanded = true
         onExpand?()
+        // Activate FIRST, then make the panel key LAST, so the dashboard
+        // window doesn't reclaim keyboard focus (which killed typing).
+        NSApp.activate(ignoringOtherApps: true)
         setFrame(expandedFrame(), animated: true)
         panel.makeKeyAndOrderFront(nil)
-        NSApp.activate(ignoringOtherApps: true)
+        DispatchQueue.main.async { [weak self] in self?.panel.makeKey() }
         model.panelOpened()
     }
 
