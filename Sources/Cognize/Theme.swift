@@ -3,7 +3,24 @@ import SwiftUI
 /// Notion-inspired light design system, polished pass: crisp white canvas,
 /// soft gray surfaces, hairline borders, charcoal text, restrained blue.
 enum Theme {
-    static let accent = Color(red: 0x23/255, green: 0x83/255, blue: 0xE2/255)      // #2383E2
+    // Accent is user-customizable; cached here and refreshed when the setting changes.
+    private static var accentCache = Theme.color(hex: UserDefaults.standard.string(forKey: "accentHex") ?? "2383E2")
+    static var accent: Color { accentCache }
+    static func refreshAccent() {
+        accentCache = color(hex: UserDefaults.standard.string(forKey: "accentHex") ?? "2383E2")
+    }
+    static func color(hex: String) -> Color {
+        var h = hex.trimmingCharacters(in: CharacterSet(charactersIn: "#"))
+        if h.count == 3 { h = h.map { "\($0)\($0)" }.joined() }
+        guard let v = UInt64(h, radix: 16), h.count == 6 else {
+            return Color(red: 0x23/255, green: 0x83/255, blue: 0xE2/255)
+        }
+        return Color(red: Double((v >> 16) & 0xFF)/255,
+                     green: Double((v >> 8) & 0xFF)/255,
+                     blue: Double(v & 0xFF)/255)
+    }
+    static let accentPresets = ["2383E2", "0F7B4E", "8B5CF6", "E23A5E", "E28A23", "0EA5A5"]
+
     static let success = Color(red: 0x0F/255, green: 0x7B/255, blue: 0x4E/255)     // #0F7B4E
     static let bg = Color.white                                                     // #FFFFFF
     static let bgSecondary = Color(red: 0xF7/255, green: 0xF7/255, blue: 0xF9/255) // #F7F7F9
@@ -24,12 +41,13 @@ enum Theme {
     static let mono = Font.system(size: 11, weight: .medium, design: .monospaced)
 
     // Kept for API compatibility with existing views.
-    static let accentDeep = accent
+    static var accentDeep: Color { accent }
     static let card = bgSecondary
     static let cardStroke = border
-    static let accent2 = accent
-    static let accentGradient = LinearGradient(colors: [accent, accent],
-                                               startPoint: .top, endPoint: .bottom)
+    static var accent2: Color { accent }
+    static var accentGradient: LinearGradient {
+        LinearGradient(colors: [accent, accent], startPoint: .top, endPoint: .bottom)
+    }
 }
 
 struct CardStyle: ViewModifier {

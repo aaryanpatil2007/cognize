@@ -1,17 +1,18 @@
 import AppKit
 import Carbon.HIToolbox
+import SwiftUI
+import ServiceManagement
 
+@MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
     var panelController: PanelController!
     private var voiceController: VoiceController?
     private var spotlight: SpotlightController!
-    private var hotKeyRef: EventHotKeyRef?
-    private var selectionHotKeyRef: EventHotKeyRef?
-    private var spotlightHotKeyRef: EventHotKeyRef?
+    private var hotKeys: HotKeyManager?
+    private var dashboard: NSWindow?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        // Request Screen Recording cleanly at launch so the grant binds to
-        // this signed binary (avoids the per-capture failure/re-prompt loop).
+        NSApp.setActivationPolicy(.regular)   // real Dock app
         ScreenCapture.requestAccess()
 
         panelController = PanelController()
@@ -19,23 +20,77 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         spotlight = SpotlightController(
             model: panelController.model,
             openPanel: { [weak self] in self?.panelController.expand() })
-        // Opening the full panel dismisses the spotlight (content already lives
-        // in the shared thread, so it just carries over).
         panelController.onExpand = { [weak self] in self?.spotlight.close() }
-        registerHotKey()
+
+        hotKeys = HotKeyManager { [weak self] id in self?.fire(id) }
+        AppSettings.shared.onHotkeysChanged = { [weak self] in self?.hotKeys?.reregister() }
+
         voiceController = VoiceController { [weak self] transcript in
             self?.panelController.ask(transcript, spoken: true)
         }
+
+        applyLaunchAtLogin(AppSettings.shared.launchAtLogin)
+        showDashboard()
     }
 
-    /// ⌥⌘S: grab the current selection (via a synthesized ⌘C) and ask
-    /// Cognize about just that text.
+    private func fire(_ id: UInt32) {
+        switch id {
+        case 1: panelController.toggle()
+        case 2: askAboutSelection()
+        case 3: spotlight.toggle()
+        default: break
+        }
+    }
+
+    // Reopen the dashboard when the Dock icon is clicked with no windows.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
+        if !hasVisibleWindows { showDashboard() }
+        return true
+    }
+
+    // MARK: Dashboard window
+
+    func showDashboard() {
+        if let dashboard {
+            dashboard.makeKeyAndOrderFront(nil)
+            NSApp.activate(ignoringOtherApps: true)
+            return
+        }
+        let window = NSWindow(
+            contentRect: NSRect(x: 0, y: 0, width: 720, height: 560),
+            styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
+            backing: .buffered, defer: false)
+        window.title = "Cognize"
+        window.titlebarAppearsTransparent = true
+        window.isReleasedWhenClosed = false
+        window.center()
+        window.contentView = NSHostingView(rootView: DashboardView(
+            model: panelController.model,
+            onTestVoiceHold: { [weak self] in self?.voiceController != nil },
+            requestScreen: { ScreenCapture.requestAccess() }))
+        window.makeKeyAndOrderFront(nil)
+        NSApp.activate(ignoringOtherApps: true)
+        dashboard = window
+    }
+
+    // MARK: Launch at login
+
+    func applyLaunchAtLogin(_ enabled: Bool) {
+        do {
+            if enabled { try SMAppService.mainApp.register() }
+            else { try SMAppService.mainApp.unregister() }
+        } catch {
+            // Non-fatal: unsigned/dev builds may not support this.
+        }
+    }
+
+    /// Grab the current selection (synthesized ⌘C) and ask Cognize about it.
     private func askAboutSelection() {
         let pasteboard = NSPasteboard.general
         let saved = pasteboard.string(forType: .string)
 
         let source = CGEventSource(stateID: .combinedSessionState)
-        let cDown = CGEvent(keyboardEventSource: source, virtualKey: 8, keyDown: true) // 'c'
+        let cDown = CGEvent(keyboardEventSource: source, virtualKey: 8, keyDown: true)
         cDown?.flags = .maskCommand
         let cUp = CGEvent(keyboardEventSource: source, virtualKey: 8, keyDown: false)
         cUp?.flags = .maskCommand
@@ -45,7 +100,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { [weak self] in
             let selection = pasteboard.string(forType: .string)?
                 .trimmingCharacters(in: .whitespacesAndNewlines)
-            // Restore what the user had on their clipboard.
             if let saved {
                 pasteboard.clearContents()
                 pasteboard.setString(saved, forType: .string)
@@ -53,38 +107,5 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             guard let selection, !selection.isEmpty, selection != saved else { return }
             self?.panelController.ask("Explain this selected text:\n\n\(selection.prefix(1500))")
         }
-    }
-
-    // ⌥⌘G toggles the panel; ⌥⌘S asks about the selected text.
-    private func registerHotKey() {
-        var eventType = EventTypeSpec(eventClass: OSType(kEventClassKeyboard),
-                                      eventKind: UInt32(kEventHotKeyPressed))
-        InstallEventHandler(GetApplicationEventTarget(), { _, event, userData -> OSStatus in
-            var hotKeyID = EventHotKeyID()
-            GetEventParameter(event, EventParamName(kEventParamDirectObject),
-                              EventParamType(typeEventHotKeyID), nil,
-                              MemoryLayout<EventHotKeyID>.size, nil, &hotKeyID)
-            let delegate = Unmanaged<AppDelegate>.fromOpaque(userData!).takeUnretainedValue()
-            let id = hotKeyID.id
-            DispatchQueue.main.async {
-                if id == 1 { delegate.panelController.toggle() }
-                if id == 2 { delegate.askAboutSelection() }
-                if id == 3 { delegate.spotlight.toggle() }
-            }
-            return noErr
-        }, 1, &eventType, Unmanaged.passUnretained(self).toOpaque(), nil)
-
-        let toggleID = EventHotKeyID(signature: OSType(0x474C4E43), id: 1) // 'GLNC'
-        RegisterEventHotKey(UInt32(kVK_ANSI_G), UInt32(optionKey | cmdKey),
-                            toggleID, GetApplicationEventTarget(), 0, &hotKeyRef)
-
-        let selectionID = EventHotKeyID(signature: OSType(0x474C4E43), id: 2)
-        RegisterEventHotKey(UInt32(kVK_ANSI_S), UInt32(optionKey | cmdKey),
-                            selectionID, GetApplicationEventTarget(), 0, &selectionHotKeyRef)
-
-        // ⌥Space: quick-ask spotlight.
-        let spotlightID = EventHotKeyID(signature: OSType(0x474C4E43), id: 3)
-        RegisterEventHotKey(UInt32(kVK_Space), UInt32(optionKey),
-                            spotlightID, GetApplicationEventTarget(), 0, &spotlightHotKeyRef)
     }
 }

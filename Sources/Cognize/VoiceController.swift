@@ -35,8 +35,10 @@ final class VoiceController {
     }
 
     private func flagsChanged(_ event: NSEvent) {
+        let hold = AppSettings.shared.voiceHold.flag
         let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
-        if flags == .option {
+        // The push-to-talk modifier is held alone (no other modifiers).
+        if flags == hold {
             guard !listening, holdTimer == nil else { return }
             holdTimer = Timer.scheduledTimer(withTimeInterval: 0.35, repeats: false) { [weak self] _ in
                 Task { @MainActor in self?.beginListening() }
@@ -44,7 +46,7 @@ final class VoiceController {
         } else {
             holdTimer?.invalidate()
             holdTimer = nil
-            if listening { endListening(cancelled: flags.contains(.option)) }
+            if listening { endListening(cancelled: flags.contains(hold)) }
         }
     }
 

@@ -1,0 +1,247 @@
+import SwiftUI
+import AVFoundation
+
+/// The main app window: a dashboard for all configuration, shortcuts (with
+/// capture + live test), voice, context, and appearance.
+struct DashboardView: View {
+    @ObservedObject var model: CognizeModel
+    var onTestVoiceHold: () -> Bool = { true }
+    var requestScreen: () -> Void = {}
+
+    @ObservedObject private var settings = AppSettings.shared
+    @State private var section: Section = .shortcuts
+    @State private var memoryCount = 0
+
+    enum Section: String, CaseIterable, Identifiable {
+        case shortcuts = "Shortcuts"
+        case voice = "Voice"
+        case context = "Context & Memory"
+        case appearance = "Appearance"
+        case general = "General"
+        var id: String { rawValue }
+        var icon: String {
+            switch self {
+            case .shortcuts: return "command"
+            case .voice: return "waveform"
+            case .context: return "brain"
+            case .appearance: return "paintpalette"
+            case .general: return "gearshape"
+            }
+        }
+    }
+
+    var body: some View {
+        HStack(spacing: 0) {
+            sidebar
+            Divider().overlay(Theme.border)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    content
+                }
+                .padding(24)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .background(Theme.bgSecondary)
+        }
+        .frame(minWidth: 640, minHeight: 480)
+        .onAppear { memoryCount = model.memory.memories.count }
+    }
+
+    private var sidebar: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 8) {
+                ZStack {
+                    RoundedRectangle(cornerRadius: 8).fill(Theme.accent).frame(width: 26, height: 26)
+                    Image(systemName: "eye.fill").font(.system(size: 12, weight: .bold)).foregroundStyle(.white)
+                }
+                Text("Cognize")
+                    .font(.custom("Snell Roundhand", size: 22).weight(.bold))
+                    .foregroundStyle(Theme.textPrimary)
+            }
+            .padding(.bottom, 14).padding(.top, 24).padding(.horizontal, 14)
+
+            ForEach(Section.allCases) { s in
+                Button { section = s } label: {
+                    HStack(spacing: 9) {
+                        Image(systemName: s.icon).font(.system(size: 12)).frame(width: 16)
+                        Text(s.rawValue).font(Theme.body)
+                        Spacer()
+                    }
+                    .foregroundStyle(section == s ? Theme.accent : Theme.textPrimary)
+                    .padding(.horizontal, 10).padding(.vertical, 7)
+                    .background(RoundedRectangle(cornerRadius: 7)
+                        .fill(section == s ? Theme.accent.opacity(0.10) : .clear))
+                }
+                .buttonStyle(.plain)
+                .padding(.horizontal, 8)
+            }
+            Spacer()
+        }
+        .frame(width: 190)
+        .background(Color.white)
+    }
+
+    @ViewBuilder private var content: some View {
+        switch section {
+        case .shortcuts: shortcutsSection
+        case .voice: voiceSection
+        case .context: contextSection
+        case .appearance: appearanceSection
+        case .general: generalSection
+        }
+    }
+
+    // MARK: Sections
+
+    private var shortcutsSection: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            sectionTitle("Shortcuts", "Click a shortcut to change it. The green dot lights up when you press it — a quick way to confirm it works.")
+            card {
+                KeyChordRecorder(title: "Open / close panel", subtitle: "Toggles the Cognize sidebar",
+                                 chord: $settings.togglePanel) { settings.saveHotkeys() }
+                Divider().overlay(Theme.border)
+                KeyChordRecorder(title: "Quick-ask spotlight", subtitle: "Floating ask box, anywhere",
+                                 chord: $settings.spotlight) { settings.saveHotkeys() }
+                Divider().overlay(Theme.border)
+                KeyChordRecorder(title: "Ask about selection", subtitle: "Explain the highlighted text",
+                                 chord: $settings.selectionAsk) { settings.saveHotkeys() }
+                Divider().overlay(Theme.border)
+                HoldModifierRecorder(hold: $settings.voiceHold) { settings.saveHotkeys() }
+            }
+        }
+    }
+
+    private var voiceSection: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            sectionTitle("Voice", "How Cognize speaks answers back to you.")
+            card {
+                Toggle("Speak replies aloud", isOn: settings.$spokenReplies).font(Theme.body)
+                HStack {
+                    Text("Voice").font(Theme.body).foregroundStyle(Theme.textPrimary)
+                    Spacer()
+                    Picker("", selection: settings.$ttsVoice) {
+                        Text("Best available").tag("")
+                        ForEach(Speaker.availableVoices(), id: \.identifier) { v in
+                            Text(voiceName(v)).tag(v.identifier)
+                        }
+                    }.labelsHidden().frame(width: 200)
+                }
+                HStack {
+                    NotionButton(title: "Test voice", primary: false) {
+                        Speaker.shared.speak("Hi, this is how I sound.")
+                    }
+                    if !Speaker.hasNaturalVoice {
+                        NotionButton(title: "Download natural voices", primary: false) {
+                            NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.universalaccess?SpokenContent")!)
+                        }
+                    }
+                }
+                if !Speaker.hasNaturalVoice {
+                    Text("Only robotic default voices are installed. Download an English voice marked (Enhanced) or (Premium) — e.g. Ava or Zoe — for natural speech.")
+                        .font(.system(size: 10.5)).foregroundStyle(Theme.textSecondary)
+                }
+            }
+        }
+    }
+
+    private var contextSection: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            sectionTitle("Context & Memory", "What Cognize can draw on when answering.")
+            card {
+                Toggle("Long-term memory", isOn: settings.$memoryEnabled).font(Theme.body)
+                Toggle("Include clipboard in questions", isOn: settings.$includeClipboard).font(Theme.body)
+                HStack {
+                    Text("\(memoryCount) memories stored").font(.system(size: 10.5)).foregroundStyle(Theme.textSecondary)
+                    Spacer()
+                    NotionButton(title: "Forget all", primary: false) {
+                        model.memory.clear(); memoryCount = 0
+                    }
+                }
+            }
+            card {
+                Toggle("Record a private screen timeline", isOn: settings.$screenHistoryEnabled)
+                    .font(Theme.body)
+                    .onChange(of: settings.screenHistoryEnabled) { model.screenHistory.applySettings() }
+                if settings.screenHistoryEnabled {
+                    Stepper("Every \(settings.screenHistoryIntervalMin) min",
+                            value: settings.$screenHistoryIntervalMin, in: 2...60, step: 2)
+                        .font(Theme.body)
+                        .onChange(of: settings.screenHistoryIntervalMin) { model.screenHistory.applySettings() }
+                }
+                Text("Summaries stay on this Mac. Ask “what was I reading earlier?”")
+                    .font(.system(size: 10.5)).foregroundStyle(Theme.textSecondary)
+            }
+        }
+    }
+
+    private var appearanceSection: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            sectionTitle("Appearance", "Pick an accent color for Cognize.")
+            card {
+                HStack(spacing: 10) {
+                    ForEach(Theme.accentPresets, id: \.self) { hex in
+                        Circle()
+                            .fill(Theme.color(hex: hex))
+                            .frame(width: 26, height: 26)
+                            .overlay(Circle().strokeBorder(Theme.textPrimary.opacity(settings.accentHex == hex ? 0.5 : 0), lineWidth: 2))
+                            .onTapGesture { settings.accentHex = hex }
+                    }
+                    Spacer()
+                }
+                Text("Applies across the panel, spotlight, and this dashboard.")
+                    .font(.system(size: 10.5)).foregroundStyle(Theme.textSecondary)
+            }
+        }
+    }
+
+    private var generalSection: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            sectionTitle("General", "Model and startup.")
+            card {
+                HStack {
+                    Text("Ollama model").font(Theme.body).foregroundStyle(Theme.textPrimary)
+                    Spacer()
+                    TextField("qwen2.5vl:7b", text: settings.$ollamaModel)
+                        .textFieldStyle(.plain).font(Theme.mono)
+                        .multilineTextAlignment(.trailing).frame(width: 170)
+                }
+                Text("Any vision-capable Ollama model. No restart needed.")
+                    .font(.system(size: 10.5)).foregroundStyle(Theme.textSecondary)
+            }
+            card {
+                Toggle("Launch Cognize at login", isOn: settings.$launchAtLogin)
+                    .font(Theme.body)
+                    .onChange(of: settings.launchAtLogin) { v in
+                        (NSApp.delegate as? AppDelegate)?.applyLaunchAtLogin(v)
+                    }
+                Text("Keep Cognize running in the background so the side panel is always a click away. Quitting the app removes the panel.")
+                    .font(.system(size: 10.5)).foregroundStyle(Theme.textSecondary)
+            }
+        }
+    }
+
+    // MARK: Helpers
+
+    private func sectionTitle(_ title: String, _ subtitle: String) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title).font(.system(size: 19, weight: .semibold)).foregroundStyle(Theme.textPrimary)
+            Text(subtitle).font(.system(size: 12)).foregroundStyle(Theme.textSecondary)
+        }
+    }
+
+    private func card(@ViewBuilder _ content: () -> some View) -> some View {
+        VStack(alignment: .leading, spacing: 12) { content() }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(16)
+            .background(RoundedRectangle(cornerRadius: 10).fill(Color.white)
+                .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Theme.border, lineWidth: Theme.hairline)))
+            .toggleStyle(.switch)
+            .tint(Theme.accent)
+            .controlSize(.small)
+    }
+
+    private func voiceName(_ v: AVSpeechSynthesisVoice) -> String {
+        let q = ["", " (Default)", " (Enhanced)", " (Premium)"][min(3, v.quality.rawValue)]
+        return v.name + q
+    }
+}
