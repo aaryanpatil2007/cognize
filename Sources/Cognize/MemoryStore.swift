@@ -106,7 +106,7 @@ final class MemoryStore {
     /// each candidate is actually worth referencing for THIS message. Returns
     /// a context block only for memories that pass both — so unrelated facts
     /// from other conversations never leak in.
-    func contextBlock(for query: String, client: OllamaClient) async -> String? {
+    func contextBlock(for query: String, client: LLMClient) async -> String? {
         let candidates = retrieve(for: query)
         guard !candidates.isEmpty else { return nil }
 
@@ -140,7 +140,7 @@ final class MemoryStore {
 
     /// Runs after an exchange: asks the model to extract durable facts and
     /// reconcile them against the closest existing memories.
-    func consolidate(exchange: String, client: OllamaClient) async {
+    func consolidate(exchange: String, client: LLMClient) async {
         // Find memories that might relate, so the model can update instead of duplicate.
         let related = retrieve(for: exchange, limit: 8)
         let existing = related.isEmpty ? "(none)"

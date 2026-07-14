@@ -45,6 +45,15 @@ final class AppSettings: ObservableObject {
     static let shared = AppSettings()
 
     @AppStorage("ollamaModel") var ollamaModel = "qwen2.5vl:7b"
+    @AppStorage("llmProvider") private var providerRaw = LLMProvider.local.rawValue
+    var provider: LLMProvider {
+        get { LLMProvider(rawValue: providerRaw) ?? .local }
+        set { providerRaw = newValue.rawValue; objectWillChange.send() }
+    }
+    @AppStorage("anthropicModel") var anthropicModel = "claude-sonnet-5"
+    @AppStorage("openaiModel") var openaiModel = "gpt-4o"
+    @AppStorage("anthropicKey") var anthropicKey = ""
+    @AppStorage("openaiKey") var openaiKey = ""
     @AppStorage("spokenReplies") var spokenReplies = false
     @AppStorage("ttsVoice") var ttsVoice = ""
     @AppStorage("includeClipboard") var includeClipboard = false

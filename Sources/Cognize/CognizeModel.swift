@@ -56,7 +56,7 @@ final class CognizeModel: ObservableObject {
 
     let memory = MemoryStore()
     let screenHistory = ScreenHistory()
-    private var client: OllamaClient { OllamaClient(model: AppSettings.shared.ollamaModel) }
+    private var client: LLMClient { LLMClient() }
     private var lastScreenshot: String?
     private var lastOCR: String?
     private var analysisTask: Task<Void, Never>?
@@ -339,7 +339,13 @@ final class CognizeModel: ObservableObject {
 
         analysisTask = Task {
             do {
-                guard await client.isRunning() else { throw OllamaError.notRunning }
+                guard await client.isRunning() else {
+                    switch AppSettings.shared.provider {
+                    case .local: throw OllamaError.notRunning
+                    case .anthropic: throw OllamaError.badResponse("No Anthropic API key set. Add one in Settings → General.")
+                    case .openai: throw OllamaError.badResponse("No OpenAI API key set. Add one in Settings → General.")
+                    }
+                }
                 let capture = try await ScreenCapture.captureWithOCR()
                 lastScreenshot = capture.base64
                 lastOCR = capture.text

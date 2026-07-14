@@ -193,16 +193,20 @@ struct DashboardView: View {
 
     private var generalSection: some View {
         VStack(alignment: .leading, spacing: 16) {
-            sectionTitle("General", "Model and startup.")
+            sectionTitle("General", "Choose which AI answers you, and startup.")
             card {
                 HStack {
-                    Text("Ollama model").font(Theme.body).foregroundStyle(Theme.textPrimary)
+                    Text("Provider").font(Theme.body).foregroundStyle(Theme.textPrimary)
                     Spacer()
-                    TextField("qwen2.5vl:7b", text: settings.$ollamaModel)
-                        .textFieldStyle(.plain).font(Theme.mono)
-                        .multilineTextAlignment(.trailing).frame(width: 170)
+                    Picker("", selection: Binding(
+                        get: { settings.provider },
+                        set: { settings.provider = $0 })) {
+                        ForEach(LLMProvider.allCases, id: \.self) { Text($0.label).tag($0) }
+                    }.labelsHidden().frame(width: 240)
                 }
-                Text("Any vision-capable Ollama model. No restart needed.")
+                modelRow
+                keyRow
+                Text(providerHint)
                     .font(.system(size: 10.5)).foregroundStyle(Theme.textSecondary)
             }
             card {
@@ -214,6 +218,51 @@ struct DashboardView: View {
                 Text("Keep Cognize running in the background so the side panel is always a click away. Quitting the app removes the panel.")
                     .font(.system(size: 10.5)).foregroundStyle(Theme.textSecondary)
             }
+        }
+    }
+
+    @ViewBuilder private var modelRow: some View {
+        HStack {
+            Text("Model").font(Theme.body).foregroundStyle(Theme.textPrimary)
+            Spacer()
+            let binding: Binding<String> = {
+                switch settings.provider {
+                case .local: return settings.$ollamaModel
+                case .anthropic: return settings.$anthropicModel
+                case .openai: return settings.$openaiModel
+                }
+            }()
+            Picker("", selection: binding) {
+                ForEach(settings.provider.models, id: \.self) { Text($0).tag($0) }
+                // Allow a custom value the presets don't include.
+                if !settings.provider.models.contains(binding.wrappedValue) {
+                    Text(binding.wrappedValue).tag(binding.wrappedValue)
+                }
+            }.labelsHidden().frame(width: 240)
+        }
+    }
+
+    @ViewBuilder private var keyRow: some View {
+        if settings.provider == .anthropic || settings.provider == .openai {
+            HStack {
+                Text("API key").font(Theme.body).foregroundStyle(Theme.textPrimary)
+                Spacer()
+                SecureField("paste key",
+                            text: settings.provider == .anthropic ? settings.$anthropicKey : settings.$openaiKey)
+                    .textFieldStyle(.plain).font(Theme.mono)
+                    .multilineTextAlignment(.trailing).frame(width: 240)
+            }
+        }
+    }
+
+    private var providerHint: String {
+        switch settings.provider {
+        case .local:
+            return "Runs 100% on your Mac — private and free. Bigger models (qwen2.5vl:32b, gemma3:27b) are far more accurate but need 32GB+ RAM. Pull them with `ollama pull <model>`."
+        case .anthropic:
+            return "Frontier accuracy and fast streaming. Sonnet 5 is the best speed/quality balance; Haiku is fastest; Opus/Fable are most capable. Your key and screen are sent to Anthropic. Get a key at console.anthropic.com."
+        case .openai:
+            return "GPT-4o and 4.1 are strong at screen reading. Your key and screen are sent to OpenAI. Get a key at platform.openai.com."
         }
     }
 

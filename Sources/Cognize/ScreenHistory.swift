@@ -12,7 +12,7 @@ final class ScreenHistory {
 
     private(set) var entries: [Entry] = []
     private var timer: Timer?
-    private let client = OllamaClient()
+    private var client: LLMClient { LLMClient() }
     private let maxEntries = 500
 
     private static var fileURL: URL {
