@@ -11,7 +11,17 @@ rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS"
 cp .build/release/Glance "$APP/Contents/MacOS/Glance"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
-codesign --force --deep --sign - "$APP"
+
+# Sign with the stable self-signed "Glance Self-Signed" identity if present,
+# so macOS keeps Screen Recording / Mic / Accessibility grants across rebuilds.
+# Falls back to ad-hoc signing (permissions reset each build) if it's missing.
+if security find-identity -p codesigning | grep -q "Glance Self-Signed"; then
+    codesign --force --deep --sign "Glance Self-Signed" "$APP"
+    echo "Signed with stable identity — permissions will persist."
+else
+    codesign --force --deep --sign - "$APP"
+    echo "Ad-hoc signed (no stable identity found)."
+fi
 
 echo "Built $PWD/$APP"
 echo "Run:  open $APP"
