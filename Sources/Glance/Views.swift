@@ -314,27 +314,11 @@ struct LedeText: View {
     let text: String
 
     var body: some View {
-        let trimmed = text.trimmingCharacters(in: .whitespaces)
-        if let first = trimmed.first, first.isLetter {
-            HStack(alignment: .top, spacing: 7) {
-                Text(String(first))
-                    .font(.system(size: 34, weight: .semibold, design: .serif))
-                    .foregroundStyle(Theme.textPrimary)
-                    .padding(.top, -4)
-                Text(Markdown.inline(String(trimmed.dropFirst())))
-                    .font(.system(size: 15, weight: .medium, design: .serif))
-                    .lineSpacing(5)
-                    .foregroundStyle(Theme.textPrimary)
-                    .textSelection(.enabled)
-                    .padding(.top, 2)
-            }
-        } else {
-            Text(Markdown.inline(trimmed))
-                .font(.system(size: 15, weight: .medium, design: .serif))
-                .lineSpacing(5)
-                .foregroundStyle(Theme.textPrimary)
-                .textSelection(.enabled)
-        }
+        Text(Markdown.inline(text.trimmingCharacters(in: .whitespaces)))
+            .font(.system(size: 15, weight: .medium, design: .serif))
+            .lineSpacing(5)
+            .foregroundStyle(Theme.textPrimary)
+            .textSelection(.enabled)
     }
 }
 
