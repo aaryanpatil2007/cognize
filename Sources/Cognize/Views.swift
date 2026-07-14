@@ -136,6 +136,16 @@ struct SidebarView: View {
             }
             Spacer()
             Button {
+                model.onCycleSize?()
+            } label: {
+                Image(systemName: model.sizeMode.icon)
+                    .font(.system(size: 11.5, weight: .medium))
+                    .foregroundStyle(model.sizeMode == .full ? Theme.accent : Theme.textSecondary)
+                    .frame(width: 26, height: 26)
+            }
+            .buttonStyle(HoverButtonStyle())
+            .help("Resize (Normal / Large / Full)")
+            Button {
                 model.showThreads.toggle()
                 model.showSettings = false
             } label: {
@@ -206,6 +216,8 @@ struct ResetButton: View {
 struct AnalysisView: View {
     let markdown: String
     let isLoading: Bool
+    /// The serif "lede" opener is only for the screen briefing, not chat replies.
+    var allowLede = true
 
     var body: some View {
         let blocks = Markdown.parse(markdown)
@@ -214,7 +226,7 @@ struct AnalysisView: View {
                 ThinkingCard()
             }
             ForEach(Array(sections(from: blocks).enumerated()), id: \.element.id) { index, section in
-                SectionCard(section: section, isLede: index == 0 && section.title == nil)
+                SectionCard(section: section, isLede: allowLede && index == 0 && section.title == nil)
                     .streamIn()
             }
             if !blocks.isEmpty && isLoading {

@@ -50,7 +50,9 @@ final class CognizeModel: ObservableObject {
     @Published var showThreads = false
     @Published var showSettings = false
 
+    @Published var sizeMode: PanelSize = .normal
     var onToggle: (() -> Void)?
+    var onCycleSize: (() -> Void)?
 
     let memory = MemoryStore()
     let screenHistory = ScreenHistory()

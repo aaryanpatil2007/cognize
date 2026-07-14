@@ -31,7 +31,7 @@ struct ThreadMessageView: View {
             }
             .padding(.leading, 2)
         } else {
-            AnalysisView(markdown: message.text, isLoading: false)
+            AnalysisView(markdown: message.text, isLoading: false, allowLede: false)
         }
     }
 }
