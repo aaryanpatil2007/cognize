@@ -80,7 +80,7 @@ struct SpotlightView: View {
             HStack(spacing: 12) {
                 LogoMark(size: 24)
                     .padding(5)
-                    .handCard(fill: Theme.postit, shadow: 3, rotate: -5, radii: .small)
+                    .handCard(fill: Theme.postit, shadow: 3, radii: .small)
                 TextField("ask me anything…", text: $draft)
                     .textFieldStyle(.plain)
                     .font(Theme.hand(22))

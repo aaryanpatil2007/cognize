@@ -81,7 +81,7 @@ struct HandCard: ViewModifier {
     var fill: Color = .white
     var shadow: CGFloat = 4
     var border: CGFloat = 2.5
-    var rotate: Double = 0
+    var rotate: Double = 0   // retained for call-site compatibility; kept level
     var radii: WobbleRadii = .card
 
     func body(content: Content) -> some View {
@@ -90,7 +90,6 @@ struct HandCard: ViewModifier {
             .background(shape.fill(fill))
             .overlay(shape.strokeBorder(Theme.ink, lineWidth: border))
             .background(shape.fill(Theme.ink).offset(x: shadow, y: shadow))
-            .rotationEffect(.degrees(rotate))
     }
 }
 
@@ -153,7 +152,6 @@ struct StreamIn: ViewModifier {
     func body(content: Content) -> some View {
         content
             .opacity(appeared ? 1 : 0)
-            .rotationEffect(.degrees(appeared ? 0 : -1.5))
             .offset(y: appeared ? 0 : 5)
             .onAppear { withAnimation(.easeOut(duration: 0.22)) { appeared = true } }
     }

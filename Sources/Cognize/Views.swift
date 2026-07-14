@@ -34,7 +34,6 @@ struct EdgeButton: View {
             .overlay(wobblyShape(.small).strokeBorder(Theme.ink, lineWidth: 2.5))
             .background(wobblyShape(.small).fill(Theme.ink)
                 .offset(x: onRight ? -3 : 3, y: 3))
-            .rotationEffect(.degrees(hovering ? (onRight ? -4 : 4) : 0))
             .animation(.easeOut(duration: 0.12), value: hovering)
             .frame(maxWidth: .infinity, maxHeight: .infinity,
                    alignment: onRight ? .trailing : .leading)
@@ -122,12 +121,11 @@ struct SidebarView: View {
 
             LogoMark(size: 20)
                 .padding(4)
-                .handCard(fill: Theme.postit, shadow: 3, rotate: -4, radii: .small)
+                .handCard(fill: Theme.postit, shadow: 3, radii: .small)
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text("Cognize")
                     .font(Theme.heading(24))
                     .foregroundStyle(Theme.ink)
-                    .rotationEffect(.degrees(-2))
                 Text(model.isAnalyzing ? "reading your screen…" : "⌥⌘G")
                     .font(Theme.hand(13))
                     .foregroundStyle(Theme.textSecondary)
@@ -187,7 +185,6 @@ struct HoverButtonStyle: ButtonStyle {
                     .animation(.easeOut(duration: 0.1), value: hovering)
             )
             .foregroundStyle(hovering ? Color.white : Theme.ink)
-            .rotationEffect(.degrees(hovering ? -3 : 0))
             .animation(.easeOut(duration: 0.1), value: hovering)
             .onHover { hovering = $0 }
     }
@@ -206,7 +203,6 @@ struct ResetButton: View {
             Image(systemName: "trash")
                 .font(.system(size: 12, weight: .black))
                 .foregroundStyle(Theme.ink)
-                .rotationEffect(.degrees(-spin))
                 .frame(width: 26, height: 26)
         }
         .buttonStyle(HoverButtonStyle())
@@ -276,9 +272,8 @@ struct SectionCard: View {
     let section: AnalysisView.Section
     var isLede = false
 
-    // Deterministic slight tilt + alternating wobble so cards feel hand-placed.
+    // Alternating wobble so cards feel hand-placed (kept level, no tilt).
     private var seed: Int { abs((section.id).hashValue) }
-    private var tilt: Double { isLede ? 0 : [-1.5, 1.0, -1.0, 1.5][seed % 4] }
     private var radii: WobbleRadii { seed % 2 == 0 ? .card : .cardAlt }
 
     var body: some View {
@@ -289,7 +284,7 @@ struct SectionCard: View {
                     .tracking(0.5)
                     .foregroundStyle(Theme.ink)
                     .padding(.horizontal, 9).padding(.vertical, 3)
-                    .handCard(fill: Theme.postit, shadow: 2, rotate: -2, radii: .small)
+                    .handCard(fill: Theme.postit, shadow: 2, radii: .small)
                     .padding(.bottom, 2)
             }
             ForEach(section.blocks) { block in
@@ -302,7 +297,7 @@ struct SectionCard: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(4)
-        .handCard(fill: .white, shadow: isLede ? 6 : 4, rotate: tilt, radii: radii)
+        .handCard(fill: .white, shadow: isLede ? 6 : 4, radii: radii)
     }
 }
 
@@ -434,7 +429,6 @@ struct FlowDiagram: View {
                         .padding(.vertical, 6)
                         .handCard(fill: index == 0 ? Theme.postit : .white,
                                   shadow: 3,
-                                  rotate: [-2.0, 1.5, -1.0][index % 3],
                                   radii: index % 2 == 0 ? .small : WobbleRadii(tl: 5, tr: 13, bl: 12, br: 4))
                     Spacer()
                 }
@@ -442,7 +436,6 @@ struct FlowDiagram: View {
                     Image(systemName: "arrow.down")
                         .font(.system(size: 13, weight: .black))
                         .foregroundStyle(Theme.accent)
-                        .rotationEffect(.degrees(index % 2 == 0 ? -6 : 5))
                         .padding(.leading, 22)
                         .padding(.vertical, 4)
                 }
@@ -464,7 +457,6 @@ struct ThinkingCard: View {
             Text("sketching what's on your screen…")
                 .font(Theme.heading(15))
                 .foregroundStyle(Theme.ink)
-                .rotationEffect(.degrees(-1.5))
             skeletonGroup(titleWidth: 90, lines: [1.0, 0.86, 0.62])
             skeletonGroup(titleWidth: 120, lines: [1.0, 0.74])
             skeletonGroup(titleWidth: 70, lines: [0.92, 0.8, 0.5])

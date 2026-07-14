@@ -54,7 +54,6 @@ struct DashboardView: View {
                 Text("Cognize")
                     .font(Theme.heading(26))
                     .foregroundStyle(Theme.ink)
-                    .rotationEffect(.degrees(-2))
             }
             .padding(.bottom, 14).padding(.top, 24).padding(.horizontal, 14)
 
@@ -222,7 +221,7 @@ struct DashboardView: View {
 
     private func sectionTitle(_ title: String, _ subtitle: String) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(title).font(Theme.heading(24)).foregroundStyle(Theme.ink).rotationEffect(.degrees(-1))
+            Text(title).font(Theme.heading(24)).foregroundStyle(Theme.ink)
             Text(subtitle).font(Theme.body).foregroundStyle(Theme.textSecondary)
         }
     }

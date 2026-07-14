@@ -15,7 +15,7 @@ struct ThreadMessageView: View {
                     .foregroundStyle(Theme.ink)
                     .padding(.horizontal, 13)
                     .padding(.vertical, 8)
-                    .handCard(fill: Theme.postit, shadow: 3, rotate: 1.5, radii: .card)
+                    .handCard(fill: Theme.postit, shadow: 3, radii: .card)
             }
         } else if message.text.isEmpty {
             HStack(spacing: 7) {
@@ -122,7 +122,6 @@ struct FollowUpChip: View {
                 .overlay(wobblyShape(.pill).strokeBorder(Theme.ink, lineWidth: 2))
         }
         .buttonStyle(PressScaleStyle())
-        .rotationEffect(.degrees(hovering ? -2 : 0))
         .animation(.easeOut(duration: 0.1), value: hovering)
         .onHover { hovering = $0 }
     }
