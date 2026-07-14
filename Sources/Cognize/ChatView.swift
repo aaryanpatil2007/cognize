@@ -9,24 +9,19 @@ struct ThreadMessageView: View {
     var body: some View {
         if message.role == .user {
             HStack {
-                Spacer(minLength: 40)
+                Spacer(minLength: 36)
                 Text(message.text)
                     .font(Theme.body)
-                    .foregroundStyle(Theme.textPrimary)
-                    .padding(.horizontal, 12)
+                    .foregroundStyle(Theme.ink)
+                    .padding(.horizontal, 13)
                     .padding(.vertical, 8)
-                    .background(
-                        RoundedRectangle(cornerRadius: 8, style: .continuous)
-                            .fill(Theme.accent.opacity(0.10))
-                            .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                .strokeBorder(Theme.accent.opacity(0.35), lineWidth: 1))
-                    )
+                    .handCard(fill: Theme.postit, shadow: 3, rotate: 1.5, radii: .card)
             }
         } else if message.text.isEmpty {
-            HStack(spacing: 6) {
-                ProgressView().controlSize(.mini)
-                Text("Thinking…")
-                    .font(.system(size: 11))
+            HStack(spacing: 7) {
+                ProgressView().controlSize(.small).tint(Theme.accent)
+                Text("thinking…")
+                    .font(Theme.heading(14))
                     .foregroundStyle(Theme.textSecondary)
             }
             .padding(.leading, 2)
@@ -60,11 +55,12 @@ struct ChatInputBar: View {
     }
 
     private var inputRow: some View {
-        HStack(spacing: 10) {
-            TextField("Ask about anything on screen…", text: $draft, axis: .vertical)
+        let empty = draft.trimmingCharacters(in: .whitespaces).isEmpty || model.isReplying
+        return HStack(spacing: 10) {
+            TextField("scribble a question…", text: $draft, axis: .vertical)
                 .textFieldStyle(.plain)
                 .font(Theme.body)
-                .foregroundStyle(Theme.textPrimary)
+                .foregroundStyle(Theme.ink)
                 .lineLimit(1...4)
                 .focused($focused)
                 .onSubmit(submit)
@@ -78,30 +74,28 @@ struct ChatInputBar: View {
                 }
             Button(action: submit) {
                 Image(systemName: "arrow.up")
-                    .font(.system(size: 11, weight: .bold))
-                    .foregroundStyle(.white)
-                    .frame(width: 24, height: 24)
-                    .background(Circle().fill(
-                        draft.trimmingCharacters(in: .whitespaces).isEmpty || model.isReplying
-                            ? Theme.border
-                            : Theme.accent))
+                    .font(.system(size: 13, weight: .black))
+                    .foregroundStyle(empty ? Theme.ink.opacity(0.4) : .white)
+                    .frame(width: 28, height: 28)
+                    .background(wobblyShape(.small).fill(empty ? Theme.muted : Theme.accent))
+                    .overlay(wobblyShape(.small).strokeBorder(Theme.ink, lineWidth: 2))
             }
-            .buttonStyle(.plain)
-            .disabled(draft.trimmingCharacters(in: .whitespaces).isEmpty || model.isReplying)
+            .buttonStyle(PressScaleStyle())
+            .disabled(empty)
         }
-        .padding(.horizontal, 10)
+        .padding(.horizontal, 11)
         .padding(.vertical, 8)
         .background(
-            RoundedRectangle(cornerRadius: 8, style: .continuous)
-                .fill(Color.white)
-                .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    .strokeBorder(focused ? Theme.accent : Theme.border,
-                                  lineWidth: focused ? 1 : Theme.hairline))
-                .shadow(color: focused ? Theme.accent.opacity(0.15) : .clear, radius: 3)
-                .animation(.easeInOut(duration: 0.15), value: focused)
+            wobblyShape(.button)
+                .fill(focused ? Color.white : Color.white)
+                .overlay(wobblyShape(.button)
+                    .strokeBorder(focused ? Theme.blue : Theme.ink, lineWidth: focused ? 3 : 2.5))
+                .background(wobblyShape(.button).fill(Theme.ink).offset(x: 3, y: 3))
+                .animation(.easeOut(duration: 0.12), value: focused)
         )
-        .padding(12)
-        .background(Color.white)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 12)
+        .background(Theme.bg.overlay(Rectangle().fill(Theme.ink).frame(height: 3), alignment: .top))
     }
 
     private func submit() {
@@ -119,18 +113,17 @@ struct FollowUpChip: View {
     var body: some View {
         Button(action: action) {
             Text(text)
-                .font(.system(size: 11.5))
-                .foregroundStyle(Theme.accent)
+                .font(Theme.hand(13))
+                .foregroundStyle(hovering ? .white : Theme.ink)
                 .lineLimit(1)
-                .padding(.horizontal, 11)
-                .padding(.vertical, 6)
-                .background(
-                    Capsule()
-                        .fill(hovering ? Theme.accent.opacity(0.12) : Theme.accent.opacity(0.06))
-                        .overlay(Capsule().strokeBorder(Theme.accent.opacity(0.3), lineWidth: Theme.hairline))
-                )
+                .padding(.horizontal, 12)
+                .padding(.vertical, 5)
+                .background(wobblyShape(.pill).fill(hovering ? Theme.blue : Theme.muted))
+                .overlay(wobblyShape(.pill).strokeBorder(Theme.ink, lineWidth: 2))
         }
         .buttonStyle(PressScaleStyle())
+        .rotationEffect(.degrees(hovering ? -2 : 0))
+        .animation(.easeOut(duration: 0.1), value: hovering)
         .onHover { hovering = $0 }
     }
 }

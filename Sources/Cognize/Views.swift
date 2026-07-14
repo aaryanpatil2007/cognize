@@ -25,29 +25,24 @@ struct EdgeButton: View {
 
     var body: some View {
         let onRight = model.side == .right
-        let shape = UnevenRoundedRectangle(
-            topLeadingRadius: onRight ? 10 : 0,
-            bottomLeadingRadius: onRight ? 10 : 0,
-            bottomTrailingRadius: onRight ? 0 : 10,
-            topTrailingRadius: onRight ? 0 : 10)
         Image(systemName: onRight ? "chevron.left" : "chevron.right")
-            .font(.system(size: 9, weight: .semibold))
-            .foregroundStyle(hovering ? Theme.textPrimary : Theme.textSecondary)
+            .font(.system(size: 11, weight: .black))
+            .foregroundStyle(hovering ? Color.white : Theme.ink)
             .offset(x: hovering ? (onRight ? -2 : 2) : 0)
-            .animation(.easeInOut(duration: 0.15), value: hovering)
-            .frame(width: 20, height: 52)
-        .background(
-            shape
-                .fill(hovering ? Theme.hover : Color.white)
-                .overlay(shape.strokeBorder(Theme.border, lineWidth: Theme.hairline))
-                .shadow(color: .black.opacity(0.10), radius: 6, y: 2)
-        )
-        .frame(maxWidth: .infinity, maxHeight: .infinity,
-               alignment: onRight ? .trailing : .leading)
-        .contentShape(Rectangle())
-        .onHover { hovering = $0 }
-        .onTapGesture { model.onToggle?() }
-        .help("Open Cognize (⌥⌘G) — drag to reposition")
+            .frame(width: 26, height: 54)
+            .background(wobblyShape(.small).fill(hovering ? Theme.accent : Theme.postit))
+            .overlay(wobblyShape(.small).strokeBorder(Theme.ink, lineWidth: 2.5))
+            .background(wobblyShape(.small).fill(Theme.ink)
+                .offset(x: onRight ? -3 : 3, y: 3))
+            .rotationEffect(.degrees(hovering ? (onRight ? -4 : 4) : 0))
+            .animation(.easeOut(duration: 0.12), value: hovering)
+            .frame(maxWidth: .infinity, maxHeight: .infinity,
+                   alignment: onRight ? .trailing : .leading)
+            .padding(onRight ? .trailing : .leading, 4)
+            .contentShape(Rectangle())
+            .onHover { hovering = $0 }
+            .onTapGesture { model.onToggle?() }
+            .help("Open Cognize (⌥⌘G) — drag to reposition")
     }
 }
 
@@ -70,9 +65,9 @@ struct SidebarView: View {
                 ChatInputBar(model: model)
             }
         }
-        .background(Color.white)
+        .background(PaperBackground())
         .overlay(
-            Rectangle().fill(Theme.border).frame(width: 1),
+            Rectangle().fill(Theme.ink).frame(width: 3),
             alignment: model.side == .right ? .leading : .trailing
         )
     }
@@ -81,7 +76,7 @@ struct SidebarView: View {
         Group {
             ScrollViewReader { proxy in
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 12) {
+                    VStack(alignment: .leading, spacing: 14) {
                         if let error = model.errorMessage {
                             ErrorCard(message: error) { model.beginAnalysis() }
                         } else {
@@ -100,7 +95,7 @@ struct SidebarView: View {
                     .padding(16)
                     .animation(.easeOut(duration: 0.3), value: model.chat.count)
                 }
-                .background(Theme.bgSecondary)
+                .background(PaperBackground())
                 .onChange(of: model.chat.last?.text) {
                     proxy.scrollTo("thread-bottom", anchor: .bottom)
                 }
@@ -118,21 +113,23 @@ struct SidebarView: View {
                 model.onToggle?()
             } label: {
                 Image(systemName: model.side == .right ? "chevron.right" : "chevron.left")
-                    .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(Theme.textSecondary)
+                    .font(.system(size: 12, weight: .black))
+                    .foregroundStyle(Theme.ink)
                     .frame(width: 24, height: 24)
-                    .background(RoundedRectangle(cornerRadius: 5).fill(Color.clear))
             }
             .buttonStyle(HoverButtonStyle())
             .help("Collapse")
 
-            LogoMark(size: 18)
+            LogoMark(size: 20)
+                .padding(4)
+                .handCard(fill: Theme.postit, shadow: 3, rotate: -4, radii: .small)
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text("Cognize")
-                    .font(.custom("Snell Roundhand", size: 21).weight(.bold))
-                    .foregroundStyle(Theme.textPrimary)
+                    .font(Theme.heading(24))
+                    .foregroundStyle(Theme.ink)
+                    .rotationEffect(.degrees(-2))
                 Text(model.isAnalyzing ? "reading your screen…" : "⌥⌘G")
-                    .font(Theme.mono)
+                    .font(Theme.hand(13))
                     .foregroundStyle(Theme.textSecondary)
             }
             Spacer()
@@ -140,8 +137,8 @@ struct SidebarView: View {
                 model.onCycleSize?()
             } label: {
                 Image(systemName: model.sizeMode.icon)
-                    .font(.system(size: 11.5, weight: .medium))
-                    .foregroundStyle(model.sizeMode == .full ? Theme.accent : Theme.textSecondary)
+                    .font(.system(size: 12, weight: .black))
+                    .foregroundStyle(model.sizeMode == .full ? Theme.accent : Theme.ink)
                     .frame(width: 26, height: 26)
             }
             .buttonStyle(HoverButtonStyle())
@@ -151,8 +148,8 @@ struct SidebarView: View {
                 model.showSettings = false
             } label: {
                 Image(systemName: "clock.arrow.circlepath")
-                    .font(.system(size: 11.5, weight: .medium))
-                    .foregroundStyle(model.showThreads ? Theme.accent : Theme.textSecondary)
+                    .font(.system(size: 12, weight: .black))
+                    .foregroundStyle(model.showThreads ? Theme.accent : Theme.ink)
                     .frame(width: 26, height: 26)
             }
             .buttonStyle(HoverButtonStyle())
@@ -162,8 +159,8 @@ struct SidebarView: View {
                 model.showThreads = false
             } label: {
                 Image(systemName: "gearshape")
-                    .font(.system(size: 11.5, weight: .medium))
-                    .foregroundStyle(model.showSettings ? Theme.accent : Theme.textSecondary)
+                    .font(.system(size: 12, weight: .black))
+                    .foregroundStyle(model.showSettings ? Theme.accent : Theme.ink)
                     .frame(width: 26, height: 26)
             }
             .buttonStyle(HoverButtonStyle())
@@ -172,7 +169,9 @@ struct SidebarView: View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 10)
-        .background(Color.white)
+        .background(
+            Theme.bg.overlay(Rectangle().fill(Theme.ink).frame(height: 3), alignment: .bottom)
+        )
     }
 }
 
@@ -181,12 +180,15 @@ struct HoverButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .background(
-                RoundedRectangle(cornerRadius: 5)
-                    .fill(configuration.isPressed ? Theme.border : (hovering ? Theme.hover : .clear))
-                    .animation(.easeInOut(duration: 0.15), value: hovering)
+                wobblyShape(.small)
+                    .fill(hovering ? Theme.accent.opacity(0.9) : .clear)
+                    .overlay(wobblyShape(.small)
+                        .strokeBorder(hovering ? Theme.ink : .clear, lineWidth: 2))
+                    .animation(.easeOut(duration: 0.1), value: hovering)
             )
-            .scaleEffect(configuration.isPressed ? 0.98 : 1)
-            .animation(Theme.spring, value: configuration.isPressed)
+            .foregroundStyle(hovering ? Color.white : Theme.ink)
+            .rotationEffect(.degrees(hovering ? -3 : 0))
+            .animation(.easeOut(duration: 0.1), value: hovering)
             .onHover { hovering = $0 }
     }
 }
@@ -202,8 +204,8 @@ struct ResetButton: View {
             action()
         } label: {
             Image(systemName: "trash")
-                .font(.system(size: 11, weight: .medium))
-                .foregroundStyle(Theme.textSecondary)
+                .font(.system(size: 12, weight: .black))
+                .foregroundStyle(Theme.ink)
                 .rotationEffect(.degrees(-spin))
                 .frame(width: 26, height: 26)
         }
@@ -274,13 +276,21 @@ struct SectionCard: View {
     let section: AnalysisView.Section
     var isLede = false
 
+    // Deterministic slight tilt + alternating wobble so cards feel hand-placed.
+    private var seed: Int { abs((section.id).hashValue) }
+    private var tilt: Double { isLede ? 0 : [-1.5, 1.0, -1.0, 1.5][seed % 4] }
+    private var radii: WobbleRadii { seed % 2 == 0 ? .card : .cardAlt }
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 9) {
+        VStack(alignment: .leading, spacing: 10) {
             if let title = section.title {
                 Text(title.uppercased())
-                    .font(.system(size: 10, weight: .semibold))
-                    .tracking(1.3)
-                    .foregroundStyle(Theme.textSecondary)
+                    .font(Theme.heading(12))
+                    .tracking(0.5)
+                    .foregroundStyle(Theme.ink)
+                    .padding(.horizontal, 9).padding(.vertical, 3)
+                    .handCard(fill: Theme.postit, shadow: 2, rotate: -2, radii: .small)
+                    .padding(.bottom, 2)
             }
             ForEach(section.blocks) { block in
                 if isLede, case .paragraph(let text) = block {
@@ -291,16 +301,8 @@ struct SectionCard: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .card()
-        .overlay(alignment: .leading) {
-            if !isLede {
-                Capsule()
-                    .fill(Theme.accent.opacity(0.45))
-                    .frame(width: 2.5)
-                    .padding(.vertical, 12)
-                    .offset(x: 0.5)
-            }
-        }
+        .padding(4)
+        .handCard(fill: .white, shadow: isLede ? 6 : 4, rotate: tilt, radii: radii)
     }
 }
 
@@ -311,34 +313,34 @@ struct BlockView: View {
         switch block {
         case .heading(let text):
             Text(Markdown.inline(text))
-                .font(.system(size: 13.5, weight: .semibold))
-                .foregroundStyle(Theme.textPrimary)
+                .font(Theme.heading(16))
+                .foregroundStyle(Theme.ink)
         case .paragraph(let text):
             Text(Markdown.inline(text))
                 .font(Theme.body)
-                .lineSpacing(4)
-                .foregroundStyle(Theme.textPrimary)
+                .lineSpacing(3)
+                .foregroundStyle(Theme.ink)
                 .textSelection(.enabled)
         case .bullet(let text):
             HStack(alignment: .top, spacing: 8) {
-                Text("•")
-                    .font(.system(size: 12.5, weight: .bold))
-                    .foregroundStyle(Theme.textSecondary)
+                Text("✎")
+                    .font(Theme.heading(13))
+                    .foregroundStyle(Theme.accent)
                 Text(Markdown.inline(text))
                     .font(Theme.body)
-                    .lineSpacing(4)
-                    .foregroundStyle(Theme.textPrimary)
+                    .lineSpacing(3)
+                    .foregroundStyle(Theme.ink)
                     .textSelection(.enabled)
             }
         case .numbered(let number, let text):
             HStack(alignment: .top, spacing: 9) {
                 Text("\(number).")
-                    .font(.system(size: 12.5, weight: .semibold))
-                    .foregroundStyle(Theme.textSecondary)
+                    .font(Theme.heading(15))
+                    .foregroundStyle(Theme.accent)
                 Text(Markdown.inline(text))
                     .font(Theme.body)
-                    .lineSpacing(4)
-                    .foregroundStyle(Theme.textPrimary)
+                    .lineSpacing(3)
+                    .foregroundStyle(Theme.ink)
                     .textSelection(.enabled)
             }
         case .flow(let edges):
@@ -361,26 +363,25 @@ struct BlockView: View {
             }
         case .code(let code):
             Text(code)
-                .font(.system(size: 11.5, design: .monospaced))
-                .foregroundStyle(Color(red: 0xEB/255, green: 0x57/255, blue: 0x57/255))
-                .padding(10)
+                .font(.system(size: 12, design: .monospaced))
+                .foregroundStyle(Theme.ink)
+                .padding(11)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(RoundedRectangle(cornerRadius: 6).fill(Theme.bgSecondary)
-                    .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Theme.border, lineWidth: 1)))
+                .handCard(fill: Theme.muted, shadow: 3, radii: .small)
                 .textSelection(.enabled)
         }
     }
 }
 
-/// Editorial lede: a large serif drop cap followed by the serif opening line.
+/// The opening line, set larger in the marker heading font like a note title.
 struct LedeText: View {
     let text: String
 
     var body: some View {
         Text(Markdown.inline(text.trimmingCharacters(in: .whitespaces)))
-            .font(.system(size: 15, weight: .medium, design: .serif))
-            .lineSpacing(5)
-            .foregroundStyle(Theme.textPrimary)
+            .font(Theme.heading(19))
+            .lineSpacing(3)
+            .foregroundStyle(Theme.ink)
             .textSelection(.enabled)
     }
 }
@@ -400,7 +401,8 @@ struct WavyDivider: View {
                 path.addLine(to: CGPoint(x: x, y: y))
                 x += 2
             }
-            context.stroke(path, with: .color(Theme.border), lineWidth: 1)
+            context.stroke(path, with: .color(Theme.accent),
+                           style: StrokeStyle(lineWidth: 2, dash: [5, 4]))
         }
         .frame(height: 8)
         .padding(.horizontal, 24)
@@ -426,28 +428,23 @@ struct FlowDiagram: View {
             ForEach(Array(nodes.enumerated()), id: \.offset) { index, node in
                 HStack(spacing: 10) {
                     Text(node)
-                        .font(.system(size: 11.5, weight: .medium))
-                        .foregroundStyle(Theme.textPrimary)
-                        .padding(.horizontal, 11)
+                        .font(Theme.hand(14))
+                        .foregroundStyle(Theme.ink)
+                        .padding(.horizontal, 12)
                         .padding(.vertical, 6)
-                        .background(
-                            RoundedRectangle(cornerRadius: 6, style: .continuous)
-                                .fill(index == 0 ? Theme.accent.opacity(0.08) : Theme.bgSecondary)
-                                .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous)
-                                    .strokeBorder(index == 0 ? Theme.accent.opacity(0.5) : Theme.border,
-                                                  lineWidth: 1))
-                        )
+                        .handCard(fill: index == 0 ? Theme.postit : .white,
+                                  shadow: 3,
+                                  rotate: [-2.0, 1.5, -1.0][index % 3],
+                                  radii: index % 2 == 0 ? .small : WobbleRadii(tl: 5, tr: 13, bl: 12, br: 4))
                     Spacer()
                 }
                 if index < nodes.count - 1 {
-                    VStack(spacing: 1) {
-                        Rectangle().fill(Theme.border).frame(width: 1.5, height: 12)
-                        Image(systemName: "chevron.down")
-                            .font(.system(size: 7, weight: .bold))
-                            .foregroundStyle(Theme.textSecondary)
-                    }
-                    .padding(.leading, 18)
-                    .padding(.vertical, 2)
+                    Image(systemName: "arrow.down")
+                        .font(.system(size: 13, weight: .black))
+                        .foregroundStyle(Theme.accent)
+                        .rotationEffect(.degrees(index % 2 == 0 ? -6 : 5))
+                        .padding(.leading, 22)
+                        .padding(.vertical, 4)
                 }
             }
         }
@@ -464,10 +461,10 @@ struct ThinkingCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("Reading your screen…")
-                .font(.system(size: 11, weight: .medium))
-                .italic()
-                .foregroundStyle(Theme.textSecondary)
+            Text("sketching what's on your screen…")
+                .font(Theme.heading(15))
+                .foregroundStyle(Theme.ink)
+                .rotationEffect(.degrees(-1.5))
             skeletonGroup(titleWidth: 90, lines: [1.0, 0.86, 0.62])
             skeletonGroup(titleWidth: 120, lines: [1.0, 0.74])
             skeletonGroup(titleWidth: 70, lines: [0.92, 0.8, 0.5])
@@ -490,16 +487,16 @@ struct ThinkingCard: View {
     }
 
     private func shimmerBar(height: CGFloat) -> some View {
-        RoundedRectangle(cornerRadius: height / 2, style: .continuous)
-            .fill(Theme.bgSecondary)
+        Capsule()
+            .fill(Theme.muted)
             .overlay(
-                LinearGradient(colors: [Theme.bgSecondary, Theme.shimmerMid, Theme.bgSecondary],
+                LinearGradient(colors: [Theme.muted, Theme.shimmerMid, Theme.muted],
                                startPoint: .leading, endPoint: .trailing)
                     .frame(width: 120)
                     .offset(x: sweep ? 260 : -260)
                     .animation(.linear(duration: 1.4).repeatForever(autoreverses: false), value: sweep)
             )
-            .clipShape(RoundedRectangle(cornerRadius: height / 2, style: .continuous))
+            .clipShape(Capsule())
             .frame(height: height)
     }
 }
@@ -512,16 +509,16 @@ struct ErrorCard: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 7) {
                 Image(systemName: "exclamationmark.triangle.fill")
-                    .font(.system(size: 12))
-                    .foregroundStyle(Color(red: 0xCB/255, green: 0x91/255, blue: 0x2F/255))
-                Text("Something needs attention")
-                    .font(.system(size: 12.5, weight: .semibold))
-                    .foregroundStyle(Theme.textPrimary)
+                    .font(.system(size: 13, weight: .black))
+                    .foregroundStyle(Theme.accent)
+                Text("heads up!")
+                    .font(Theme.heading(16))
+                    .foregroundStyle(Theme.ink)
             }
             Text(message)
-                .font(.system(size: 12))
-                .lineSpacing(4)
-                .foregroundStyle(Theme.textSecondary)
+                .font(Theme.body)
+                .lineSpacing(3)
+                .foregroundStyle(Theme.ink)
             HStack(spacing: 8) {
                 NotionButton(title: "Try again", primary: true, action: retry)
                 if message.contains("Ollama") {
@@ -544,6 +541,9 @@ struct ErrorCard: View {
     }
 }
 
+/// Hand-drawn button: wobbly white pill with a hard offset shadow. Hover
+/// fills with accent (or blue for secondary) and text goes white; pressing
+/// "presses flat" by translating onto its shadow.
 struct NotionButton: View {
     let title: String
     let primary: Bool
@@ -552,28 +552,46 @@ struct NotionButton: View {
 
     var body: some View {
         Button(action: action) {
-            Text(title)
-                .font(.system(size: 12, weight: .medium))
-                .foregroundStyle(primary ? .white : Theme.textPrimary)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 6)
-                .background(
-                    RoundedRectangle(cornerRadius: 6, style: .continuous)
-                        .fill(primary ? (hovering ? Theme.accentDeep : Theme.accent)
-                                      : (hovering ? Theme.hover : Color.white))
-                        .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous)
-                            .strokeBorder(primary ? .clear : Theme.border, lineWidth: 1))
-                )
+            Text(title.uppercased())
+                .font(Theme.heading(13))
+                .tracking(0.5)
+                .foregroundStyle(hovering ? Color.white : (primary ? Color.white : Theme.ink))
+                .padding(.horizontal, 14)
+                .padding(.vertical, 7)
         }
-        .buttonStyle(PressScaleStyle())
+        .buttonStyle(HandButtonStyle(
+            base: primary ? Theme.accent : .white,
+            hover: primary ? Theme.blue : Theme.accent,
+            hovering: hovering))
         .onHover { hovering = $0 }
     }
 }
 
+/// Shared physics for hand-drawn buttons: hard shadow at rest, translate onto
+/// the shadow (flat) when pressed.
+struct HandButtonStyle: ButtonStyle {
+    var base: Color
+    var hover: Color
+    var hovering: Bool
+
+    func makeBody(configuration: Configuration) -> some View {
+        let shape = wobblyShape(.button)
+        let pressed = configuration.isPressed
+        return configuration.label
+            .background(shape.fill(hovering ? hover : base))
+            .overlay(shape.strokeBorder(Theme.ink, lineWidth: 2.5))
+            .background(shape.fill(Theme.ink).offset(x: pressed ? 0 : 4, y: pressed ? 0 : 4))
+            .offset(x: pressed ? 4 : 0, y: pressed ? 4 : 0)
+            .animation(.easeOut(duration: 0.1), value: pressed)
+            .animation(.easeOut(duration: 0.1), value: hovering)
+    }
+}
+
+// Kept for compatibility; hand-drawn press-flat feel.
 struct PressScaleStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .scaleEffect(configuration.isPressed ? 0.98 : 1)
-            .animation(Theme.spring, value: configuration.isPressed)
+            .offset(x: configuration.isPressed ? 2 : 0, y: configuration.isPressed ? 2 : 0)
+            .animation(.easeOut(duration: 0.1), value: configuration.isPressed)
     }
 }

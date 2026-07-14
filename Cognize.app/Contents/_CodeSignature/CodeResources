@@ -8,6 +8,18 @@
 		<data>
 		fYlikLrjeCqX169ZixMfRXodE64=
 		</data>
+		<key>Resources/Fonts/Kalam-Bold.ttf</key>
+		<data>
+		I/pr7Dm25/OqE6pT+tA//s9qDak=
+		</data>
+		<key>Resources/Fonts/Kalam-Regular.ttf</key>
+		<data>
+		SX7ZqWXtE9WmVY4M0ixQD7vArIU=
+		</data>
+		<key>Resources/Fonts/PatrickHand-Regular.ttf</key>
+		<data>
+		Z7PirrQbbntEPv5GnbuGC7fomV0=
+		</data>
 		<key>Resources/logo.png</key>
 		<data>
 		Eov7LuEssVii60lXCYohhUd1RYo=
@@ -20,6 +32,27 @@
 			<key>hash2</key>
 			<data>
 			zcAF/3R2QlBSEpaOc7lSYvuVH+gpCIBBqcF4PAb3xDI=
+			</data>
+		</dict>
+		<key>Resources/Fonts/Kalam-Bold.ttf</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			NUXGjITYvWsikRCHTXrFoZErsn+SbYZ1C5Fy2j1W4/w=
+			</data>
+		</dict>
+		<key>Resources/Fonts/Kalam-Regular.ttf</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			1zwcrxihJ2OweHys4i0GgTIY1k6JWgoz6/C5tNDrx08=
+			</data>
+		</dict>
+		<key>Resources/Fonts/PatrickHand-Regular.ttf</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			mHPJsvA0YWsoB5IB2i6vWKIaaGW2iRPyPU0/+FXu4mA=
 			</data>
 		</dict>
 		<key>Resources/logo.png</key>

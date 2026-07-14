@@ -1,103 +1,165 @@
 import SwiftUI
 
-/// Notion-inspired light design system, polished pass: crisp white canvas,
-/// soft gray surfaces, hairline borders, charcoal text, restrained blue.
+/// Hand-Drawn design system: warm paper canvas, soft pencil ink, wobbly
+/// borders, hard offset shadows, and handwritten type (Kalam / Patrick Hand).
 enum Theme {
-    // Accent is user-customizable; cached here and refreshed when the setting changes.
-    private static var accentCache = Theme.color(hex: UserDefaults.standard.string(forKey: "accentHex") ?? "2383E2")
+    // MARK: Palette
+    static let bg = color(hex: "FDFBF7")            // warm paper
+    static let paperDots = color(hex: "E5E0D8")     // erased-pencil dots
+    static let ink = color(hex: "2D2D2D")           // soft pencil black (never pure)
+    static let muted = color(hex: "E5E0D8")         // old paper
+    static let blue = color(hex: "2D5DA1")          // blue ballpoint
+    static let postit = color(hex: "FFF9C4")        // post-it yellow
+
+    // Accent is user-customizable; defaults to correction-marker red.
+    private static var accentCache = Theme.color(hex: UserDefaults.standard.string(forKey: "accentHex") ?? "FF4D4D")
     static var accent: Color { accentCache }
     static func refreshAccent() {
-        accentCache = color(hex: UserDefaults.standard.string(forKey: "accentHex") ?? "2383E2")
+        accentCache = color(hex: UserDefaults.standard.string(forKey: "accentHex") ?? "FF4D4D")
     }
-    static func color(hex: String) -> Color {
-        var h = hex.trimmingCharacters(in: CharacterSet(charactersIn: "#"))
-        if h.count == 3 { h = h.map { "\($0)\($0)" }.joined() }
-        guard let v = UInt64(h, radix: 16), h.count == 6 else {
-            return Color(red: 0x23/255, green: 0x83/255, blue: 0xE2/255)
-        }
-        return Color(red: Double((v >> 16) & 0xFF)/255,
-                     green: Double((v >> 8) & 0xFF)/255,
-                     blue: Double(v & 0xFF)/255)
-    }
-    static let accentPresets = ["2383E2", "0F7B4E", "8B5CF6", "E23A5E", "E28A23", "0EA5A5"]
+    static let accentPresets = ["FF4D4D", "2D5DA1", "E8A33D", "5B8C51", "9B5DE5", "2D2D2D"]
 
-    static let success = Color(red: 0x0F/255, green: 0x7B/255, blue: 0x4E/255)     // #0F7B4E
-    static let bg = Color.white                                                     // #FFFFFF
-    static let bgSecondary = Color(red: 0xF7/255, green: 0xF7/255, blue: 0xF9/255) // #F7F7F9
-    static let hover = Color(red: 0xF1/255, green: 0xF1/255, blue: 0xF5/255)       // #F1F1F5
-    static let shimmerMid = Color(red: 0xEE/255, green: 0xEE/255, blue: 0xF2/255)  // #EEEEF2
-    static let border = Color(red: 0xEB/255, green: 0xEB/255, blue: 0xEF/255)      // #EBEBEF
-    static let textPrimary = Color(red: 0x20/255, green: 0x20/255, blue: 0x23/255) // #202023
-    static let textSecondary = Color(red: 0x68/255, green: 0x67/255, blue: 0x6E/255) // #68676E
-
-    static let hairline: CGFloat = 0.5
-
-    static let spring = Animation.spring(response: 0.35, dampingFraction: 0.86, blendDuration: 0)
-
-    // Typography
-    static let body = Font.system(size: 13, weight: .regular)
-    static let bodyEmphasis = Font.system(size: 13, weight: .semibold)
-    static let label = Font.system(size: 11, weight: .medium)
-    static let mono = Font.system(size: 11, weight: .medium, design: .monospaced)
-
-    // Kept for API compatibility with existing views.
+    // Semantic aliases kept for API compatibility across existing views.
+    static let success = color(hex: "5B8C51")
+    static let bgSecondary = color(hex: "F5F1E8")
+    static let hover = color(hex: "EFE9DC")
+    static let shimmerMid = color(hex: "ECE6D8")
+    static let border = ink
+    static let textPrimary = ink
+    static let textSecondary = color(hex: "6B675E")
     static var accentDeep: Color { accent }
-    static let card = bgSecondary
-    static let cardStroke = border
+    static let card = bg
+    static let cardStroke = ink
     static var accent2: Color { accent }
     static var accentGradient: LinearGradient {
         LinearGradient(colors: [accent, accent], startPoint: .top, endPoint: .bottom)
     }
-}
 
-struct CardStyle: ViewModifier {
-    func body(content: Content) -> some View {
-        content
-            .padding(14)
-            .background(
-                RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    .fill(Color.white)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 8, style: .continuous)
-                            .strokeBorder(Theme.border, lineWidth: Theme.hairline)
-                    )
-                    .shadow(color: .black.opacity(0.03), radius: 1.5, y: 1)
-            )
+    static let hairline: CGFloat = 2
+    static let spring = Animation.spring(response: 0.28, dampingFraction: 0.7, blendDuration: 0)
+
+    // MARK: Type (handwritten)
+    static func heading(_ size: CGFloat) -> Font { .custom("Kalam-Bold", size: size) }
+    static func hand(_ size: CGFloat) -> Font { .custom("PatrickHand-Regular", size: size) }
+
+    static let body = hand(16)
+    static let bodyEmphasis = heading(16)
+    static let label = heading(13)
+    static let mono = hand(14)
+
+    static func color(hex: String) -> Color {
+        var h = hex.trimmingCharacters(in: CharacterSet(charactersIn: "#"))
+        if h.count == 3 { h = h.map { "\($0)\($0)" }.joined() }
+        guard let v = UInt64(h, radix: 16), h.count == 6 else { return .black }
+        return Color(red: Double((v >> 16) & 0xFF)/255,
+                     green: Double((v >> 8) & 0xFF)/255,
+                     blue: Double(v & 0xFF)/255)
     }
 }
 
-/// Hover elevate + press scale for any clickable surface.
-struct TactileStyle: ViewModifier {
-    @State private var hovering = false
-    var cornerRadius: CGFloat = 8
+// MARK: - Wobbly shapes (no straight-edged corners)
 
-    func body(content: Content) -> some View {
-        content
-            .background(
-                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                    .fill(hovering ? Theme.hover : Color.white)
-                    .animation(.easeInOut(duration: 0.15), value: hovering)
-            )
-            .onHover { hovering = $0 }
-    }
+/// Four asymmetric corner radii approximate the organic, hand-drawn wobble.
+struct WobbleRadii {
+    let tl, tr, bl, br: CGFloat
+    static let card = WobbleRadii(tl: 22, tr: 7, bl: 9, br: 24)
+    static let cardAlt = WobbleRadii(tl: 8, tr: 24, bl: 22, br: 6)
+    static let button = WobbleRadii(tl: 20, tr: 9, bl: 11, br: 22)
+    static let pill = WobbleRadii(tl: 30, tr: 18, bl: 20, br: 30)
+    static let small = WobbleRadii(tl: 12, tr: 4, bl: 5, br: 13)
 }
 
-/// Fade + slide-up entrance for streamed content blocks.
-struct StreamIn: ViewModifier {
-    @State private var appeared = false
+func wobblyShape(_ w: WobbleRadii) -> UnevenRoundedRectangle {
+    UnevenRoundedRectangle(topLeadingRadius: w.tl, bottomLeadingRadius: w.bl,
+                           bottomTrailingRadius: w.br, topTrailingRadius: w.tr,
+                           style: .continuous)
+}
+
+// MARK: - Hand-drawn card (fill + ink border + hard offset shadow)
+
+struct HandCard: ViewModifier {
+    var fill: Color = .white
+    var shadow: CGFloat = 4
+    var border: CGFloat = 2.5
+    var rotate: Double = 0
+    var radii: WobbleRadii = .card
 
     func body(content: Content) -> some View {
+        let shape = wobblyShape(radii)
         content
-            .opacity(appeared ? 1 : 0)
-            .offset(y: appeared ? 0 : 4)
-            .onAppear {
-                withAnimation(.easeOut(duration: 0.2)) { appeared = true }
-            }
+            .background(shape.fill(fill))
+            .overlay(shape.strokeBorder(Theme.ink, lineWidth: border))
+            .background(shape.fill(Theme.ink).offset(x: shadow, y: shadow))
+            .rotationEffect(.degrees(rotate))
     }
 }
 
 extension View {
-    func card() -> some View { modifier(CardStyle()) }
+    /// Default hand-drawn card: white paper, wobbly ink border, hard shadow.
+    func card() -> some View { modifier(HandCard()) }
+    func handCard(fill: Color = .white, shadow: CGFloat = 4, rotate: Double = 0,
+                  radii: WobbleRadii = .card) -> some View {
+        modifier(HandCard(fill: fill, shadow: shadow, rotate: rotate, radii: radii))
+    }
+}
+
+// MARK: - Paper background with pencil-dot grain
+
+struct PaperBackground: View {
+    var body: some View {
+        ZStack {
+            Theme.bg
+            DotGrain().opacity(0.6)
+        }
+        .ignoresSafeArea()
+    }
+}
+
+struct DotGrain: View {
+    var body: some View {
+        Canvas { ctx, size in
+            let step: CGFloat = 22, r: CGFloat = 1.0
+            var y: CGFloat = 4
+            while y < size.height {
+                var x: CGFloat = 4
+                while x < size.width {
+                    ctx.fill(Path(ellipseIn: CGRect(x: x, y: y, width: r*2, height: r*2)),
+                             with: .color(Theme.paperDots))
+                    x += step
+                }
+                y += step
+            }
+        }
+    }
+}
+
+// MARK: - Interaction modifiers (kept API-compatible)
+
+/// Hover fill for clickable rows (paper → warm hover).
+struct TactileStyle: ViewModifier {
+    @State private var hovering = false
+    var cornerRadius: CGFloat = 8
+    func body(content: Content) -> some View {
+        content
+            .background(wobblyShape(.small).fill(hovering ? Theme.hover : .clear)
+                .animation(.easeOut(duration: 0.1), value: hovering))
+            .onHover { hovering = $0 }
+    }
+}
+
+/// Fade + slight wobble-in for streamed content.
+struct StreamIn: ViewModifier {
+    @State private var appeared = false
+    func body(content: Content) -> some View {
+        content
+            .opacity(appeared ? 1 : 0)
+            .rotationEffect(.degrees(appeared ? 0 : -1.5))
+            .offset(y: appeared ? 0 : 5)
+            .onAppear { withAnimation(.easeOut(duration: 0.22)) { appeared = true } }
+    }
+}
+
+extension View {
     func tactile(cornerRadius: CGFloat = 8) -> some View { modifier(TactileStyle(cornerRadius: cornerRadius)) }
     func streamIn() -> some View { modifier(StreamIn()) }
 }

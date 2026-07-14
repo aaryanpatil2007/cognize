@@ -16,6 +16,8 @@ cp Resources/Info.plist "$APP/Contents/Info.plist"
 mkdir -p "$APP/Contents/Resources"
 cp Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 cp Resources/logo.png "$APP/Contents/Resources/logo.png"
+mkdir -p "$APP/Contents/Resources/Fonts"
+cp Resources/Fonts/*.ttf "$APP/Contents/Resources/Fonts/"
 
 # Create a stable self-signed identity so macOS keeps Screen Recording / Mic /
 # Accessibility permissions across future rebuilds.

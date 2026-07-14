@@ -52,8 +52,9 @@ struct DashboardView: View {
             HStack(spacing: 8) {
                 LogoMark(size: 26)
                 Text("Cognize")
-                    .font(.custom("Snell Roundhand", size: 22).weight(.bold))
-                    .foregroundStyle(Theme.textPrimary)
+                    .font(Theme.heading(26))
+                    .foregroundStyle(Theme.ink)
+                    .rotationEffect(.degrees(-2))
             }
             .padding(.bottom, 14).padding(.top, 24).padding(.horizontal, 14)
 
@@ -221,8 +222,8 @@ struct DashboardView: View {
 
     private func sectionTitle(_ title: String, _ subtitle: String) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(title).font(.system(size: 19, weight: .semibold)).foregroundStyle(Theme.textPrimary)
-            Text(subtitle).font(.system(size: 12)).foregroundStyle(Theme.textSecondary)
+            Text(title).font(Theme.heading(24)).foregroundStyle(Theme.ink).rotationEffect(.degrees(-1))
+            Text(subtitle).font(Theme.body).foregroundStyle(Theme.textSecondary)
         }
     }
 

@@ -15,6 +15,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // A real Dock app you can quit normally (⌘Q / app menu / Dock), while
         // the panel + spotlight remain the primary UI. The dashboard opens on
         // demand (Dock click or app menu) — never on spotlight/panel use.
+        FontLoader.register()
         NSApp.setActivationPolicy(.regular)
         setupMainMenu()
         ScreenCapture.requestAccess()

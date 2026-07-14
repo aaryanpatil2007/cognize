@@ -17,5 +17,6 @@
     <key>NSSpeechRecognitionUsageDescription</key>
     <string>Cognize transcribes your voice on-device to answer your questions.</string>
     <key>NSHighResolutionCapable</key><true/>
+    <key>ATSApplicationFontsPath</key><string>Fonts</string>
 </dict>
 </plist>

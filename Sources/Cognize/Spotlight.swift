@@ -78,42 +78,44 @@ struct SpotlightView: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 12) {
-                LogoMark(size: 20)
-                TextField("Ask Cognize anything…", text: $draft)
+                LogoMark(size: 24)
+                    .padding(5)
+                    .handCard(fill: Theme.postit, shadow: 3, rotate: -5, radii: .small)
+                TextField("ask me anything…", text: $draft)
                     .textFieldStyle(.plain)
-                    .font(.system(size: 18, weight: .regular))
-                    .foregroundStyle(Theme.textPrimary)
+                    .font(Theme.hand(22))
+                    .foregroundStyle(Theme.ink)
                     .focused($focused)
                     .onSubmit(submit)
                 if model.isReplying {
-                    ProgressView().controlSize(.small)
+                    ProgressView().controlSize(.small).tint(Theme.accent)
                 }
                 Button(action: onClose) {
                     Image(systemName: "xmark")
-                        .font(.system(size: 12, weight: .medium))
-                        .foregroundStyle(Theme.textSecondary)
+                        .font(.system(size: 13, weight: .black))
+                        .foregroundStyle(Theme.ink)
                         .frame(width: 24, height: 24)
                 }
                 .buttonStyle(HoverButtonStyle())
                 .help("Close (Esc)")
             }
-            .padding(.horizontal, 16)
-            .frame(height: 56)
+            .padding(.horizontal, 18)
+            .frame(height: 62)
 
             if let answer = latestAnswer, !answer.isEmpty {
-                Divider().overlay(Theme.border)
+                dashedDivider
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 8) {
+                    VStack(alignment: .leading, spacing: 10) {
                         ForEach(Markdown.parse(answer)) { block in
                             BlockView(block: block)
                         }
                     }
-                    .padding(16)
+                    .padding(18)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .frame(maxHeight: 300)
 
-                Divider().overlay(Theme.border)
+                dashedDivider
                 HStack {
                     if !model.followUps.isEmpty && !model.isReplying {
                         ForEach(model.followUps.prefix(2), id: \.self) { chip in
@@ -123,29 +125,41 @@ struct SpotlightView: View {
                     Spacer()
                     Button(action: onContinue) {
                         HStack(spacing: 5) {
-                            Text("Continue in Cognize")
+                            Text("open in cognize")
                             Image(systemName: "arrow.up.right")
                         }
-                        .font(.system(size: 11.5, weight: .medium))
-                        .foregroundStyle(Theme.accent)
+                        .font(Theme.heading(13))
+                        .foregroundStyle(Theme.blue)
                     }
                     .buttonStyle(PressScaleStyle())
                 }
-                .padding(.horizontal, 14)
-                .padding(.vertical, 9)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 11)
             }
         }
-        .background(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(Color.white)
-                .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .strokeBorder(Theme.border, lineWidth: Theme.hairline))
-                .shadow(color: .black.opacity(0.18), radius: 24, y: 8)
-        )
+        .background(PaperBackground().clipShape(wobblyShape(.card)))
+        .overlay(wobblyShape(.card).strokeBorder(Theme.ink, lineWidth: 3))
+        .background(wobblyShape(.card).fill(Theme.ink).offset(x: 6, y: 6))
         .frame(width: 620)
         .fixedSize(horizontal: false, vertical: true)
+        .padding(10)
         .onAppear { DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { focused = true } }
         .onExitCommand(perform: onClose)
+    }
+
+    private var dashedDivider: some View {
+        Rectangle()
+            .fill(Theme.ink)
+            .frame(height: 2)
+            .overlay(
+                GeometryReader { geo in
+                    Path { p in
+                        p.move(to: CGPoint(x: 0, y: 1)); p.addLine(to: CGPoint(x: geo.size.width, y: 1))
+                    }
+                    .stroke(Theme.bg, style: StrokeStyle(lineWidth: 2, dash: [6, 5]))
+                }
+            )
+            .padding(.horizontal, 12)
     }
 
     private func submit() {
