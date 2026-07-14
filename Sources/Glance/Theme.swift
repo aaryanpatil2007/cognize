@@ -1,18 +1,30 @@
 import SwiftUI
 
-/// Notion-inspired light design system: flat white surfaces, near-black
-/// text, warm gray secondary, hairline borders, restrained blue accent.
+/// Notion-inspired light design system, polished pass: crisp white canvas,
+/// soft gray surfaces, hairline borders, charcoal text, restrained blue.
 enum Theme {
-    static let accent = Color(red: 0x23/255, green: 0x83/255, blue: 0xE2/255)   // notion blue #2383E2
-    static let accentDeep = Color(red: 0x05/255, green: 0x64/255, blue: 0xFF/255) // #0564FF
-    static let bg = Color.white
-    static let bgSecondary = Color(red: 0xF7/255, green: 0xF7/255, blue: 0xF5/255) // #F7F7F5
-    static let hover = Color(red: 0xF1/255, green: 0xF1/255, blue: 0xEF/255)       // #F1F1EF
-    static let border = Color(red: 0xE9/255, green: 0xE9/255, blue: 0xE7/255)      // #E9E9E7
-    static let textPrimary = Color(red: 0x1B/255, green: 0x1B/255, blue: 0x1B/255) // #1B1B1B
-    static let textSecondary = Color(red: 0x78/255, green: 0x77/255, blue: 0x74/255) // #787774
+    static let accent = Color(red: 0x23/255, green: 0x83/255, blue: 0xE2/255)      // #2383E2
+    static let success = Color(red: 0x0F/255, green: 0x7B/255, blue: 0x4E/255)     // #0F7B4E
+    static let bg = Color.white                                                     // #FFFFFF
+    static let bgSecondary = Color(red: 0xF7/255, green: 0xF7/255, blue: 0xF9/255) // #F7F7F9
+    static let hover = Color(red: 0xF1/255, green: 0xF1/255, blue: 0xF5/255)       // #F1F1F5
+    static let shimmerMid = Color(red: 0xEE/255, green: 0xEE/255, blue: 0xF2/255)  // #EEEEF2
+    static let border = Color(red: 0xEB/255, green: 0xEB/255, blue: 0xEF/255)      // #EBEBEF
+    static let textPrimary = Color(red: 0x20/255, green: 0x20/255, blue: 0x23/255) // #202023
+    static let textSecondary = Color(red: 0x68/255, green: 0x67/255, blue: 0x6E/255) // #68676E
+
+    static let hairline: CGFloat = 0.5
+
+    static let spring = Animation.spring(response: 0.35, dampingFraction: 0.86, blendDuration: 0)
+
+    // Typography
+    static let body = Font.system(size: 13, weight: .regular)
+    static let bodyEmphasis = Font.system(size: 13, weight: .semibold)
+    static let label = Font.system(size: 11, weight: .medium)
+    static let mono = Font.system(size: 11, weight: .medium, design: .monospaced)
 
     // Kept for API compatibility with existing views.
+    static let accentDeep = accent
     static let card = bgSecondary
     static let cardStroke = border
     static let accent2 = accent
@@ -29,13 +41,45 @@ struct CardStyle: ViewModifier {
                     .fill(Color.white)
                     .overlay(
                         RoundedRectangle(cornerRadius: 8, style: .continuous)
-                            .strokeBorder(Theme.border, lineWidth: 1)
+                            .strokeBorder(Theme.border, lineWidth: Theme.hairline)
                     )
-                    .shadow(color: .black.opacity(0.04), radius: 2, y: 1)
+                    .shadow(color: .black.opacity(0.03), radius: 1.5, y: 1)
             )
+    }
+}
+
+/// Hover elevate + press scale for any clickable surface.
+struct TactileStyle: ViewModifier {
+    @State private var hovering = false
+    var cornerRadius: CGFloat = 8
+
+    func body(content: Content) -> some View {
+        content
+            .background(
+                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                    .fill(hovering ? Theme.hover : Color.white)
+                    .animation(.easeInOut(duration: 0.15), value: hovering)
+            )
+            .onHover { hovering = $0 }
+    }
+}
+
+/// Fade + slide-up entrance for streamed content blocks.
+struct StreamIn: ViewModifier {
+    @State private var appeared = false
+
+    func body(content: Content) -> some View {
+        content
+            .opacity(appeared ? 1 : 0)
+            .offset(y: appeared ? 0 : 4)
+            .onAppear {
+                withAnimation(.easeOut(duration: 0.2)) { appeared = true }
+            }
     }
 }
 
 extension View {
     func card() -> some View { modifier(CardStyle()) }
+    func tactile(cornerRadius: CGFloat = 8) -> some View { modifier(TactileStyle(cornerRadius: cornerRadius)) }
+    func streamIn() -> some View { modifier(StreamIn()) }
 }

@@ -27,13 +27,15 @@ struct EdgeButton: View {
         Image(systemName: "chevron.left")
             .font(.system(size: 9, weight: .semibold))
             .foregroundStyle(hovering ? Theme.textPrimary : Theme.textSecondary)
+            .offset(x: hovering ? -2 : 0)
+            .animation(.easeInOut(duration: 0.15), value: hovering)
             .frame(width: 20, height: 52)
         .background(
             UnevenRoundedRectangle(topLeadingRadius: 10, bottomLeadingRadius: 10)
                 .fill(hovering ? Theme.hover : Color.white)
                 .overlay(
                     UnevenRoundedRectangle(topLeadingRadius: 10, bottomLeadingRadius: 10)
-                        .strokeBorder(Theme.border, lineWidth: 1)
+                        .strokeBorder(Theme.border, lineWidth: Theme.hairline)
                 )
                 .shadow(color: .black.opacity(0.10), radius: 6, y: 2)
         )
@@ -64,10 +66,12 @@ struct SidebarView: View {
                         }
                         ForEach(model.chat) { message in
                             ThreadMessageView(message: message)
+                                .transition(.opacity)
                         }
                         Color.clear.frame(height: 1).id("thread-bottom")
                     }
                     .padding(16)
+                    .animation(.easeOut(duration: 0.3), value: model.chat.count)
                 }
                 .background(Theme.bgSecondary)
                 .onChange(of: model.chat.last?.text) {
@@ -106,8 +110,8 @@ struct SidebarView: View {
                 Text("Glance")
                     .font(.system(size: 14, weight: .semibold))
                     .foregroundStyle(Theme.textPrimary)
-                Text(model.isAnalyzing ? "Reading your screen…" : "Screen copilot")
-                    .font(.system(size: 10.5))
+                Text(model.isAnalyzing ? "Reading your screen…" : "⌥⌘G")
+                    .font(Theme.mono)
                     .foregroundStyle(Theme.textSecondary)
             }
             Spacer()
@@ -121,16 +125,7 @@ struct SidebarView: View {
             }
             .buttonStyle(HoverButtonStyle())
             .help("Re-analyze the screen")
-            Button {
-                model.reset()
-            } label: {
-                Image(systemName: "trash")
-                    .font(.system(size: 11, weight: .medium))
-                    .foregroundStyle(Theme.textSecondary)
-                    .frame(width: 26, height: 26)
-            }
-            .buttonStyle(HoverButtonStyle())
-            .help("Reset conversation and start fresh")
+            ResetButton { model.reset() }
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 10)
@@ -145,8 +140,32 @@ struct HoverButtonStyle: ButtonStyle {
             .background(
                 RoundedRectangle(cornerRadius: 5)
                     .fill(configuration.isPressed ? Theme.border : (hovering ? Theme.hover : .clear))
+                    .animation(.easeInOut(duration: 0.15), value: hovering)
             )
+            .scaleEffect(configuration.isPressed ? 0.98 : 1)
+            .animation(Theme.spring, value: configuration.isPressed)
             .onHover { hovering = $0 }
+    }
+}
+
+/// Reset control: spins its icon on click while the conversation clears.
+struct ResetButton: View {
+    let action: () -> Void
+    @State private var spin = 0.0
+
+    var body: some View {
+        Button {
+            withAnimation(.easeInOut(duration: 0.45)) { spin += 360 }
+            action()
+        } label: {
+            Image(systemName: "arrow.counterclockwise")
+                .font(.system(size: 11, weight: .medium))
+                .foregroundStyle(Theme.textSecondary)
+                .rotationEffect(.degrees(-spin))
+                .frame(width: 26, height: 26)
+        }
+        .buttonStyle(HoverButtonStyle())
+        .help("Reset conversation and start fresh")
     }
 }
 
@@ -164,6 +183,7 @@ struct AnalysisView: View {
             }
             ForEach(sections(from: blocks), id: \.id) { section in
                 SectionCard(section: section)
+                    .streamIn()
             }
             if !blocks.isEmpty && isLoading {
                 HStack(spacing: 6) {
@@ -235,7 +255,7 @@ struct BlockView: View {
                 .foregroundStyle(Theme.textPrimary)
         case .paragraph(let text):
             Text(Markdown.inline(text))
-                .font(.system(size: 12.5))
+                .font(Theme.body)
                 .lineSpacing(4)
                 .foregroundStyle(Theme.textPrimary)
                 .textSelection(.enabled)
@@ -245,8 +265,8 @@ struct BlockView: View {
                     .font(.system(size: 12.5, weight: .bold))
                     .foregroundStyle(Theme.textSecondary)
                 Text(Markdown.inline(text))
-                    .font(.system(size: 12.5))
-                    .lineSpacing(3.5)
+                    .font(Theme.body)
+                    .lineSpacing(4)
                     .foregroundStyle(Theme.textPrimary)
                     .textSelection(.enabled)
             }
@@ -256,8 +276,8 @@ struct BlockView: View {
                     .font(.system(size: 12.5, weight: .semibold))
                     .foregroundStyle(Theme.textSecondary)
                 Text(Markdown.inline(text))
-                    .font(.system(size: 12.5))
-                    .lineSpacing(3.5)
+                    .font(Theme.body)
+                    .lineSpacing(4)
                     .foregroundStyle(Theme.textPrimary)
                     .textSelection(.enabled)
             }
@@ -326,28 +346,50 @@ struct FlowDiagram: View {
 
 // MARK: - States
 
+/// Skeleton shimmer shown while the screen analysis is in flight — a soft
+/// gradient sweep across placeholder content rows.
 struct ThinkingCard: View {
-    @State private var phase = false
+    @State private var sweep = false
 
     var body: some View {
-        VStack(spacing: 10) {
-            Image(systemName: "sparkle")
-                .font(.system(size: 20))
-                .foregroundStyle(Theme.accent)
-                .opacity(phase ? 0.35 : 1)
-                .animation(.easeInOut(duration: 0.9).repeatForever(autoreverses: true), value: phase)
-                .onAppear { phase = true }
-            Text("Analyzing your screen")
-                .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(Theme.textPrimary)
-            Text("Reading content, detecting questions,\nand gathering context…")
-                .font(.system(size: 11))
-                .multilineTextAlignment(.center)
+        VStack(alignment: .leading, spacing: 14) {
+            Text("Reading your screen…")
+                .font(.system(size: 11, weight: .medium))
+                .italic()
                 .foregroundStyle(Theme.textSecondary)
+            skeletonGroup(titleWidth: 90, lines: [1.0, 0.86, 0.62])
+            skeletonGroup(titleWidth: 120, lines: [1.0, 0.74])
+            skeletonGroup(titleWidth: 70, lines: [0.92, 0.8, 0.5])
         }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 26)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .card()
+        .onAppear { sweep = true }
+    }
+
+    private func skeletonGroup(titleWidth: CGFloat, lines: [CGFloat]) -> some View {
+        VStack(alignment: .leading, spacing: 7) {
+            shimmerBar(height: 10).frame(width: titleWidth)
+            ForEach(Array(lines.enumerated()), id: \.offset) { _, fraction in
+                GeometryReader { geo in
+                    shimmerBar(height: 8).frame(width: geo.size.width * fraction)
+                }
+                .frame(height: 8)
+            }
+        }
+    }
+
+    private func shimmerBar(height: CGFloat) -> some View {
+        RoundedRectangle(cornerRadius: height / 2, style: .continuous)
+            .fill(Theme.bgSecondary)
+            .overlay(
+                LinearGradient(colors: [Theme.bgSecondary, Theme.shimmerMid, Theme.bgSecondary],
+                               startPoint: .leading, endPoint: .trailing)
+                    .frame(width: 120)
+                    .offset(x: sweep ? 260 : -260)
+                    .animation(.linear(duration: 1.4).repeatForever(autoreverses: false), value: sweep)
+            )
+            .clipShape(RoundedRectangle(cornerRadius: height / 2, style: .continuous))
+            .frame(height: height)
     }
 }
 
@@ -367,7 +409,7 @@ struct ErrorCard: View {
             }
             Text(message)
                 .font(.system(size: 12))
-                .lineSpacing(3.5)
+                .lineSpacing(4)
                 .foregroundStyle(Theme.textSecondary)
             HStack(spacing: 8) {
                 NotionButton(title: "Try again", primary: true, action: retry)
@@ -412,7 +454,15 @@ struct NotionButton: View {
                             .strokeBorder(primary ? .clear : Theme.border, lineWidth: 1))
                 )
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressScaleStyle())
         .onHover { hovering = $0 }
+    }
+}
+
+struct PressScaleStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.98 : 1)
+            .animation(Theme.spring, value: configuration.isPressed)
     }
 }

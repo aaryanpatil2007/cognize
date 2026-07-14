@@ -11,7 +11,7 @@ struct ThreadMessageView: View {
             HStack {
                 Spacer(minLength: 40)
                 Text(message.text)
-                    .font(.system(size: 12.5))
+                    .font(Theme.body)
                     .foregroundStyle(Theme.textPrimary)
                     .padding(.horizontal, 12)
                     .padding(.vertical, 8)
@@ -46,7 +46,7 @@ struct ChatInputBar: View {
         HStack(spacing: 10) {
             TextField("Ask about anything on screen…", text: $draft, axis: .vertical)
                 .textFieldStyle(.plain)
-                .font(.system(size: 12.5))
+                .font(Theme.body)
                 .foregroundStyle(Theme.textPrimary)
                 .lineLimit(1...4)
                 .focused($focused)
@@ -70,7 +70,10 @@ struct ChatInputBar: View {
             RoundedRectangle(cornerRadius: 8, style: .continuous)
                 .fill(Color.white)
                 .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    .strokeBorder(focused ? Theme.accent.opacity(0.6) : Theme.border, lineWidth: 1))
+                    .strokeBorder(focused ? Theme.accent : Theme.border,
+                                  lineWidth: focused ? 1 : Theme.hairline))
+                .shadow(color: focused ? Theme.accent.opacity(0.15) : .clear, radius: 3)
+                .animation(.easeInOut(duration: 0.15), value: focused)
         )
         .padding(12)
         .background(Color.white)
