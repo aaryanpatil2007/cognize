@@ -1,10 +1,16 @@
 import SwiftUI
 
-struct ChatMessage: Identifiable, Equatable {
-    enum Role { case user, assistant }
-    let id = UUID()
+struct ChatMessage: Identifiable, Equatable, Codable {
+    enum Role: String, Codable { case user, assistant }
+    var id = UUID()
     let role: Role
     var text: String
+}
+
+/// Persists the conversation + analysis across launches.
+private struct SavedState: Codable {
+    var analysis: String
+    var chat: [ChatMessage]
 }
 
 @MainActor
@@ -22,8 +28,30 @@ final class GlanceModel: ObservableObject {
     private var lastScreenshot: String?
     private var analysisTask: Task<Void, Never>?
 
+    private static var stateURL: URL {
+        let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("Glance", isDirectory: true)
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        return dir.appendingPathComponent("state.json")
+    }
+
+    init() {
+        if let data = try? Data(contentsOf: Self.stateURL),
+           let saved = try? JSONDecoder().decode(SavedState.self, from: data) {
+            analysis = saved.analysis
+            chat = saved.chat
+        }
+    }
+
+    private func save() {
+        let state = SavedState(analysis: analysis, chat: chat)
+        if let data = try? JSONEncoder().encode(state) {
+            try? data.write(to: Self.stateURL, options: .atomic)
+        }
+    }
+
     static let analysisPrompt = """
-    You are Glance, an on-screen research copilot. Analyze the attached screenshot of the user's screen and respond in rich Markdown with EXACTLY these sections:
+    You are Glance, an on-screen research copilot with the innate ability to see the user's screen. Respond in rich Markdown with EXACTLY these sections:
 
     ## At a Glance
     One bold, vivid sentence describing what the user is doing.
@@ -43,8 +71,31 @@ final class GlanceModel: ObservableObject {
     ## Suggestions
     3 concrete, actionable next steps for the user, as a numbered list.
 
-    Do not mention that you are looking at a screenshot. Be confident and precise.
+    CRITICAL: Never mention screenshots, images, captures, or "the image" — you simply see the user's screen. Refer to it only as "your screen" or describe the content directly. Be confident and precise.
     """
+
+    static let chatSystemPrompt = """
+    You are Glance, a concise, expert assistant who can innately see the user's screen at all times. Answer questions about anything visible, with rich Markdown when helpful. CRITICAL: Never mention screenshots, images, captures, or "the image" — you simply see the screen. Refer to it only as "your screen" or describe the content directly.
+    """
+
+    /// Called when the panel expands. Only auto-analyzes a fresh chat —
+    /// an ongoing conversation reopens exactly where it left off.
+    func panelOpened() {
+        if chat.isEmpty && analysis.isEmpty && !isAnalyzing {
+            beginAnalysis()
+        }
+    }
+
+    /// Manual reset: wipe the conversation and start fresh with a new analysis.
+    func reset() {
+        analysisTask?.cancel()
+        chat = []
+        analysis = ""
+        errorMessage = nil
+        isReplying = false
+        save()
+        beginAnalysis()
+    }
 
     func beginAnalysis() {
         analysisTask?.cancel()
@@ -64,6 +115,7 @@ final class GlanceModel: ObservableObject {
                 try await client.chat(messages: messages) { token in
                     Task { @MainActor in self.analysis += token }
                 }
+                save()
             } catch is CancellationError {
                 // superseded by a newer analysis
             } catch {
@@ -82,11 +134,11 @@ final class GlanceModel: ObservableObject {
 
         Task {
             do {
-                // Fresh screenshot so answers reflect the current screen.
+                // Fresh screenshot per question so answers reflect the current screen.
                 let shot = (try? await ScreenCapture.captureJPEGBase64()) ?? lastScreenshot
+                lastScreenshot = shot
                 var messages: [OllamaMessage] = [
-                    OllamaMessage(role: "system",
-                                  content: "You are Glance, a concise, expert assistant that can see the user's screen. Answer questions about anything visible, with rich Markdown when helpful.")
+                    OllamaMessage(role: "system", content: Self.chatSystemPrompt)
                 ]
                 for message in chat.dropLast() where !message.text.isEmpty {
                     messages.append(OllamaMessage(role: message.role == .user ? "user" : "assistant",
@@ -101,6 +153,7 @@ final class GlanceModel: ObservableObject {
                         if let idx = self.chat.indices.last { self.chat[idx].text += token }
                     }
                 }
+                save()
             } catch {
                 if let idx = chat.indices.last, chat[idx].text.isEmpty {
                     chat[idx].text = "⚠️ \(error.localizedDescription)"

@@ -6,8 +6,8 @@ import SwiftUI
 /// full-height 380pt sidebar.
 @MainActor
 final class PanelController {
-    static let buttonWidth: CGFloat = 36
-    static let buttonHeight: CGFloat = 88
+    static let buttonWidth: CGFloat = 26
+    static let buttonHeight: CGFloat = 60
     static let expandedWidth: CGFloat = 380
 
     private let panel: NSPanel
@@ -68,7 +68,7 @@ final class PanelController {
         animate(to: Self.expandedFrame())
         panel.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
-        model.beginAnalysis()
+        model.panelOpened()
     }
 
     func collapse() {

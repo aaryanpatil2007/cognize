@@ -24,15 +24,10 @@ struct EdgeButton: View {
     @State private var hovering = false
 
     var body: some View {
-        VStack(spacing: 8) {
-            Image(systemName: "chevron.left")
-                .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(hovering ? Theme.textPrimary : Theme.textSecondary)
-            Image(systemName: "sparkle")
-                .font(.system(size: 11, weight: .semibold))
-                .foregroundStyle(Theme.accent)
-        }
-        .frame(width: 28, height: 76)
+        Image(systemName: "chevron.left")
+            .font(.system(size: 9, weight: .semibold))
+            .foregroundStyle(hovering ? Theme.textPrimary : Theme.textSecondary)
+            .frame(width: 20, height: 52)
         .background(
             UnevenRoundedRectangle(topLeadingRadius: 10, bottomLeadingRadius: 10)
                 .fill(hovering ? Theme.hover : Color.white)
@@ -94,9 +89,6 @@ struct SidebarView: View {
             .buttonStyle(HoverButtonStyle())
             .help("Collapse")
 
-            Image(systemName: "sparkle")
-                .font(.system(size: 14, weight: .semibold))
-                .foregroundStyle(Theme.accent)
             VStack(alignment: .leading, spacing: 0) {
                 Text("Glance")
                     .font(.system(size: 14, weight: .semibold))
@@ -116,6 +108,16 @@ struct SidebarView: View {
             }
             .buttonStyle(HoverButtonStyle())
             .help("Re-analyze the screen")
+            Button {
+                model.reset()
+            } label: {
+                Image(systemName: "trash")
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundStyle(Theme.textSecondary)
+                    .frame(width: 26, height: 26)
+            }
+            .buttonStyle(HoverButtonStyle())
+            .help("Reset conversation and start fresh")
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 10)
@@ -193,27 +195,12 @@ struct AnalysisView: View {
 struct SectionCard: View {
     let section: AnalysisView.Section
 
-    private var emoji: String {
-        switch section.title?.lowercased() ?? "" {
-        case let t where t.contains("glance"): return "👀"
-        case let t where t.contains("question"): return "❓"
-        case let t where t.contains("context"): return "📚"
-        case let t where t.contains("concept"): return "🔑"
-        case let t where t.contains("flow"): return "🧭"
-        case let t where t.contains("suggestion"): return "💡"
-        default: return "📄"
-        }
-    }
-
     var body: some View {
         VStack(alignment: .leading, spacing: 9) {
             if let title = section.title {
-                HStack(spacing: 7) {
-                    Text(emoji).font(.system(size: 13))
-                    Text(title)
-                        .font(.system(size: 12.5, weight: .semibold))
-                        .foregroundStyle(Theme.textPrimary)
-                }
+                Text(title)
+                    .font(.system(size: 12.5, weight: .semibold))
+                    .foregroundStyle(Theme.textPrimary)
             }
             ForEach(section.blocks) { block in
                 BlockView(block: block)
