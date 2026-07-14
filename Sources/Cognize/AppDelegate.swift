@@ -10,9 +10,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var spotlight: SpotlightController!
     private var hotKeys: HotKeyManager?
     private var dashboard: NSWindow?
+    private var statusItem: NSStatusItem?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        NSApp.setActivationPolicy(.regular)   // real Dock app
+        // Menu-bar background utility (like Wispr Flow): no Dock icon, the
+        // panel + spotlight are the app; settings open on demand.
+        NSApp.setActivationPolicy(.accessory)
         ScreenCapture.requestAccess()
 
         panelController = PanelController()
@@ -30,8 +33,37 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
 
         applyLaunchAtLogin(AppSettings.shared.launchAtLogin)
-        showDashboard()
+        setupStatusItem()
     }
+
+    // MARK: Menu bar
+
+    private func setupStatusItem() {
+        let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+        if let button = item.button, let logo = LogoMark.image {
+            let icon = NSImage(size: NSSize(width: 18, height: 18))
+            icon.lockFocus()
+            logo.draw(in: NSRect(x: 0, y: 0, width: 18, height: 18))
+            icon.unlockFocus()
+            icon.isTemplate = true   // adapts to menu-bar light/dark
+            button.image = icon
+        } else {
+            item.button?.title = "Cognize"
+        }
+
+        let menu = NSMenu()
+        menu.addItem(withTitle: "Open Cognize (\(AppSettings.shared.togglePanel.display))",
+                     action: #selector(togglePanelAction), keyEquivalent: "").target = self
+        menu.addItem(withTitle: "Settings…", action: #selector(openDashboard), keyEquivalent: ",").target = self
+        menu.addItem(.separator())
+        menu.addItem(withTitle: "Quit Cognize", action: #selector(quitApp), keyEquivalent: "q").target = self
+        item.menu = menu
+        statusItem = item
+    }
+
+    @objc private func togglePanelAction() { panelController.toggle() }
+    @objc private func openDashboard() { showDashboard() }
+    @objc private func quitApp() { NSApp.terminate(nil) }
 
     private func fire(_ id: UInt32) {
         switch id {

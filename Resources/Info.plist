@@ -11,7 +11,7 @@
     <key>CFBundleShortVersionString</key><string>1.0</string>
     <key>CFBundleVersion</key><string>1</string>
     <key>LSMinimumSystemVersion</key><string>14.0</string>
-    <key>LSUIElement</key><false/>
+    <key>LSUIElement</key><true/>
     <key>NSMicrophoneUsageDescription</key>
     <string>Cognize listens while you hold the Option key so you can talk to it.</string>
     <key>NSSpeechRecognitionUsageDescription</key>
