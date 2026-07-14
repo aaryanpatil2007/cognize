@@ -10,6 +10,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var spotlightHotKeyRef: EventHotKeyRef?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        // Request Screen Recording cleanly at launch so the grant binds to
+        // this signed binary (avoids the per-capture failure/re-prompt loop).
+        ScreenCapture.requestAccess()
+
         panelController = PanelController()
         panelController.show()
         spotlight = SpotlightController(

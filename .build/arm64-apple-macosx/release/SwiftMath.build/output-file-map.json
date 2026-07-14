@@ -1,0 +1,117 @@
+{
+  "": {
+    "dependencies": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/SwiftMath.build/SwiftMath.d",
+    "object": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/SwiftMath.build/SwiftMath.o",
+    "swift-dependencies": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/SwiftMath.build/master.swiftdeps"
+  },
+  "/Users/aaryanpatil/glance/.build/checkouts/SwiftMath/Sources/SwiftMath/MathBundle/MTFontMathTableV2.swift": {
+    "object": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/SwiftMath.build/MTFontMathTableV2.swift.o",
+    "swiftmodule": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/SwiftMath.build/MTFontMathTableV2~partial.swiftmodule",
+    "swift-dependencies": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/SwiftMath.build/MTFontMathTableV2.swiftdeps"
+  },
+  "/Users/aaryanpatil/glance/.build/checkouts/SwiftMath/Sources/SwiftMath/MathBundle/MTFontV2.swift": {
+    "object": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/SwiftMath.build/MTFontV2.swift.o",
+    "swiftmodule": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/SwiftMath.build/MTFontV2~partial.swiftmodule",
+    "swift-dependencies": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/SwiftMath.build/MTFontV2.swiftdeps"
+  },
+  "/Users/aaryanpatil/glance/.build/checkouts/SwiftMath/Sources/SwiftMath/MathBundle/MathFont.swift": {
+    "object": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/SwiftMath.build/MathFont.swift.o",
+    "swiftmodule": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/SwiftMath.build/MathFont~partial.swiftmodule",
+    "swift-dependencies": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/SwiftMath.build/MathFont.swiftdeps"
+  },
+  "/Users/aaryanpatil/glance/.build/checkouts/SwiftMath/Sources/SwiftMath/MathBundle/MathImage.swift": {
+    "object": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/SwiftMath.build/MathImage.swift.o",
+    "swiftmodule": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/SwiftMath.build/MathImage~partial.swiftmodule",
+    "swift-dependencies": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/SwiftMath.build/MathImage.swiftdeps"
+  },
+  "/Users/aaryanpatil/glance/.build/checkouts/SwiftMath/Sources/SwiftMath/MathRender/MTBezierPath.swift": {
+    "object": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/SwiftMath.build/MTBezierPath.swift.o",
+    "swiftmodule": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/SwiftMath.build/MTBezierPath~partial.swiftmodule",
+    "swift-dependencies": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/SwiftMath.build/MTBezierPath.swiftdeps"
+  },
+  "/Users/aaryanpatil/glance/.build/checkouts/SwiftMath/Sources/SwiftMath/MathRender/MTColor.swift": {
+    "object": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/SwiftMath.build/MTColor.swift.o",
+    "swiftmodule": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/SwiftMath.build/MTColor~partial.swiftmodule",
+    "swift-dependencies": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/SwiftMath.build/MTColor.swiftdeps"
+  },
+  "/Users/aaryanpatil/glance/.build/checkouts/SwiftMath/Sources/SwiftMath/MathRender/MTConfig.swift": {
+    "object": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/SwiftMath.build/MTConfig.swift.o",
+    "swiftmodule": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/SwiftMath.build/MTConfig~partial.swiftmodule",
+    "swift-dependencies": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/SwiftMath.build/MTConfig.swiftdeps"
+  },
+  "/Users/aaryanpatil/glance/.build/checkouts/SwiftMath/Sources/SwiftMath/MathRender/MTFont.swift": {
+    "object": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/SwiftMath.build/MTFont.swift.o",
+    "swiftmodule": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/SwiftMath.build/MTFont~partial.swiftmodule",
+    "swift-dependencies": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/SwiftMath.build/MTFont.swiftdeps"
+  },
+  "/Users/aaryanpatil/glance/.build/checkouts/SwiftMath/Sources/SwiftMath/MathRender/MTFontManager.swift": {
+    "object": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/SwiftMath.build/MTFontManager.swift.o",
+    "swiftmodule": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/SwiftMath.build/MTFontManager~partial.swiftmodule",
+    "swift-dependencies": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/SwiftMath.build/MTFontManager.swiftdeps"
+  },
+  "/Users/aaryanpatil/glance/.build/checkouts/SwiftMath/Sources/SwiftMath/MathRender/MTFontMathTable.swift": {
+    "object": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/SwiftMath.build/MTFontMathTable.swift.o",
+    "swiftmodule": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/SwiftMath.build/MTFontMathTable~partial.swiftmodule",
+    "swift-dependencies": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/SwiftMath.build/MTFontMathTable.swiftdeps"
+  },
+  "/Users/aaryanpatil/glance/.build/checkouts/SwiftMath/Sources/SwiftMath/MathRender/MTLabel.swift": {
+    "object": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/SwiftMath.build/MTLabel.swift.o",
+    "swiftmodule": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/SwiftMath.build/MTLabel~partial.swiftmodule",
+    "swift-dependencies": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/SwiftMath.build/MTLabel.swiftdeps"
+  },
+  "/Users/aaryanpatil/glance/.build/checkouts/SwiftMath/Sources/SwiftMath/MathRender/MTMathAtomFactory.swift": {
+    "object": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/SwiftMath.build/MTMathAtomFactory.swift.o",
+    "swiftmodule": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/SwiftMath.build/MTMathAtomFactory~partial.swiftmodule",
+    "swift-dependencies": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/SwiftMath.build/MTMathAtomFactory.swiftdeps"
+  },
+  "/Users/aaryanpatil/glance/.build/checkouts/SwiftMath/Sources/SwiftMath/MathRender/MTMathImage.swift": {
+    "object": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/SwiftMath.build/MTMathImage.swift.o",
+    "swiftmodule": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/SwiftMath.build/MTMathImage~partial.swiftmodule",
+    "swift-dependencies": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/SwiftMath.build/MTMathImage.swiftdeps"
+  },
+  "/Users/aaryanpatil/glance/.build/checkouts/SwiftMath/Sources/SwiftMath/MathRender/MTMathList.swift": {
+    "object": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/SwiftMath.build/MTMathList.swift.o",
+    "swiftmodule": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/SwiftMath.build/MTMathList~partial.swiftmodule",
+    "swift-dependencies": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/SwiftMath.build/MTMathList.swiftdeps"
+  },
+  "/Users/aaryanpatil/glance/.build/checkouts/SwiftMath/Sources/SwiftMath/MathRender/MTMathListBuilder.swift": {
+    "object": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/SwiftMath.build/MTMathListBuilder.swift.o",
+    "swiftmodule": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/SwiftMath.build/MTMathListBuilder~partial.swiftmodule",
+    "swift-dependencies": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/SwiftMath.build/MTMathListBuilder.swiftdeps"
+  },
+  "/Users/aaryanpatil/glance/.build/checkouts/SwiftMath/Sources/SwiftMath/MathRender/MTMathListDisplay.swift": {
+    "object": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/SwiftMath.build/MTMathListDisplay.swift.o",
+    "swiftmodule": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/SwiftMath.build/MTMathListDisplay~partial.swiftmodule",
+    "swift-dependencies": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/SwiftMath.build/MTMathListDisplay.swiftdeps"
+  },
+  "/Users/aaryanpatil/glance/.build/checkouts/SwiftMath/Sources/SwiftMath/MathRender/MTMathListIndex.swift": {
+    "object": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/SwiftMath.build/MTMathListIndex.swift.o",
+    "swiftmodule": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/SwiftMath.build/MTMathListIndex~partial.swiftmodule",
+    "swift-dependencies": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/SwiftMath.build/MTMathListIndex.swiftdeps"
+  },
+  "/Users/aaryanpatil/glance/.build/checkouts/SwiftMath/Sources/SwiftMath/MathRender/MTMathUILabel.swift": {
+    "object": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/SwiftMath.build/MTMathUILabel.swift.o",
+    "swiftmodule": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/SwiftMath.build/MTMathUILabel~partial.swiftmodule",
+    "swift-dependencies": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/SwiftMath.build/MTMathUILabel.swiftdeps"
+  },
+  "/Users/aaryanpatil/glance/.build/checkouts/SwiftMath/Sources/SwiftMath/MathRender/MTTypesetter.swift": {
+    "object": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/SwiftMath.build/MTTypesetter.swift.o",
+    "swiftmodule": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/SwiftMath.build/MTTypesetter~partial.swiftmodule",
+    "swift-dependencies": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/SwiftMath.build/MTTypesetter.swiftdeps"
+  },
+  "/Users/aaryanpatil/glance/.build/checkouts/SwiftMath/Sources/SwiftMath/MathRender/MTUnicode.swift": {
+    "object": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/SwiftMath.build/MTUnicode.swift.o",
+    "swiftmodule": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/SwiftMath.build/MTUnicode~partial.swiftmodule",
+    "swift-dependencies": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/SwiftMath.build/MTUnicode.swiftdeps"
+  },
+  "/Users/aaryanpatil/glance/.build/checkouts/SwiftMath/Sources/SwiftMath/MathRender/RWLock.swift": {
+    "object": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/SwiftMath.build/RWLock.swift.o",
+    "swiftmodule": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/SwiftMath.build/RWLock~partial.swiftmodule",
+    "swift-dependencies": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/SwiftMath.build/RWLock.swiftdeps"
+  },
+  "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/SwiftMath.build/DerivedSources/resource_bundle_accessor.swift": {
+    "object": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/SwiftMath.build/resource_bundle_accessor.swift.o",
+    "swiftmodule": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/SwiftMath.build/resource_bundle_accessor~partial.swiftmodule",
+    "swift-dependencies": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/SwiftMath.build/resource_bundle_accessor.swiftdeps"
+  }
+}

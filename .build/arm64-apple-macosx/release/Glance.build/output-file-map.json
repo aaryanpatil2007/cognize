@@ -39,6 +39,11 @@
     "swiftmodule": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/Markdown~partial.swiftmodule",
     "swift-dependencies": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/Markdown.swiftdeps"
   },
+  "/Users/aaryanpatil/glance/Sources/Glance/MathView.swift": {
+    "object": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/MathView.swift.o",
+    "swiftmodule": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/MathView~partial.swiftmodule",
+    "swift-dependencies": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/MathView.swiftdeps"
+  },
   "/Users/aaryanpatil/glance/Sources/Glance/MemoryStore.swift": {
     "object": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/MemoryStore.swift.o",
     "swiftmodule": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/MemoryStore~partial.swiftmodule",

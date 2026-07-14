@@ -9,6 +9,7 @@ enum MDBlock: Identifiable, Equatable {
     case flow([FlowEdge])
     case code(String)
     case actions([MDAction])
+    case math(String)
 
     var id: String {
         switch self {
@@ -19,6 +20,7 @@ enum MDBlock: Identifiable, Equatable {
         case .flow(let e): return "f:\(e.map(\.id).joined())"
         case .code(let s): return "c:\(s)"
         case .actions(let a): return "a:\(a.map(\.value).joined())"
+        case .math(let m): return "m:\(m)"
         }
     }
 }
@@ -42,12 +44,18 @@ struct FlowEdge: Equatable {
 }
 
 enum Markdown {
-    static func parse(_ text: String) -> [MDBlock] {
+    static func parse(_ rawText: String) -> [MDBlock] {
+        // Normalize LaTeX display delimiters \[ \] to $$ so we can fence on them.
+        let text = rawText
+            .replacingOccurrences(of: "\\[", with: "\n$$\n")
+            .replacingOccurrences(of: "\\]", with: "\n$$\n")
         var blocks: [MDBlock] = []
         var paragraph: [String] = []
         var codeLines: [String] = []
         var inCode = false
         var codeLang = ""
+        var inMath = false
+        var mathLines: [String] = []
 
         func flushParagraph() {
             if !paragraph.isEmpty {
@@ -99,6 +107,27 @@ enum Markdown {
             }
             if inCode { codeLines.append(rawLine); continue }
 
+            // Display math: a line that is exactly $$ toggles a math block;
+            // a one-line $$ ... $$ is emitted directly.
+            if line == "$$" {
+                if inMath {
+                    blocks.append(.math(mathLines.joined(separator: " ")))
+                    mathLines = []
+                    inMath = false
+                } else {
+                    flushParagraph()
+                    inMath = true
+                }
+                continue
+            }
+            if inMath { mathLines.append(line); continue }
+            if line.hasPrefix("$$"), line.hasSuffix("$$"), line.count > 4 {
+                flushParagraph()
+                blocks.append(.math(String(line.dropFirst(2).dropLast(2))
+                    .trimmingCharacters(in: .whitespaces)))
+                continue
+            }
+
             if line.isEmpty { flushParagraph(); continue }
 
             if line.hasPrefix("#") {
@@ -116,6 +145,7 @@ enum Markdown {
             }
         }
         if inCode { blocks.append(.code(codeLines.joined(separator: "\n"))) }
+        if inMath, !mathLines.isEmpty { blocks.append(.math(mathLines.joined(separator: " "))) }
         flushParagraph()
         return blocks
     }

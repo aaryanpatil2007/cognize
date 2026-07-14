@@ -330,6 +330,8 @@ struct BlockView: View {
             }
         case .flow(let edges):
             FlowDiagram(edges: edges)
+        case .math(let latex):
+            MathBlock(latex: latex)
         case .actions(let actions):
             HStack(spacing: 8) {
                 ForEach(Array(actions.enumerated()), id: \.offset) { _, action in

@@ -17,6 +17,17 @@ enum CaptureError: LocalizedError {
 }
 
 enum ScreenCapture {
+    /// True if Screen Recording is granted to THIS app right now.
+    static var isAuthorized: Bool { CGPreflightScreenCaptureAccess() }
+
+    /// Triggers the one-time system Screen Recording prompt if needed.
+    /// Call at launch so the grant binds cleanly to the app.
+    @discardableResult
+    static func requestAccess() -> Bool {
+        if CGPreflightScreenCaptureAccess() { return true }
+        return CGRequestScreenCaptureAccess()
+    }
+
     /// Screenshot + on-device OCR. The recognized text dramatically improves
     /// the model's accuracy on dense screen text (code, docs, spreadsheets).
     static func captureWithOCR(maxDimension: CGFloat = 1440) async throws -> (base64: String, text: String?) {
