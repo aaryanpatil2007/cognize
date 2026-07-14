@@ -91,7 +91,7 @@ struct SidebarView: View {
                         }
                         Color.clear.frame(height: 1).id("thread-bottom")
                     }
-                    .padding(16)
+                    .padding(18)
                     .animation(.easeOut(duration: 0.3), value: model.chat.count)
                 }
                 .background(PaperBackground())
@@ -120,8 +120,7 @@ struct SidebarView: View {
             .help("Collapse")
 
             LogoMark(size: 20)
-                .padding(4)
-                .handCard(fill: Theme.postit, shadow: 3, radii: .small)
+                .handCard(fill: Theme.postit, shadow: 3, radii: .small, padding: 5)
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text("Cognize")
                     .font(Theme.heading(24))
@@ -220,7 +219,7 @@ struct AnalysisView: View {
 
     var body: some View {
         let blocks = Markdown.parse(markdown)
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 16) {
             if blocks.isEmpty && isLoading {
                 ThinkingCard()
             }
@@ -277,14 +276,14 @@ struct SectionCard: View {
     private var radii: WobbleRadii { seed % 2 == 0 ? .card : .cardAlt }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 14) {
             if let title = section.title {
                 Text(title.uppercased())
                     .font(Theme.heading(12))
                     .tracking(0.5)
                     .foregroundStyle(Theme.ink)
-                    .padding(.horizontal, 9).padding(.vertical, 3)
-                    .handCard(fill: Theme.postit, shadow: 2, radii: .small)
+                    .handCard(fill: Theme.postit, shadow: 2, radii: .small,
+                              padding: 7)
                     .padding(.bottom, 2)
             }
             ForEach(section.blocks) { block in
@@ -296,8 +295,7 @@ struct SectionCard: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(4)
-        .handCard(fill: .white, shadow: isLede ? 6 : 4, radii: radii)
+        .handCard(fill: .white, shadow: isLede ? 6 : 4, radii: radii, padding: 20)
     }
 }
 
@@ -360,9 +358,8 @@ struct BlockView: View {
             Text(code)
                 .font(.system(size: 12, design: .monospaced))
                 .foregroundStyle(Theme.ink)
-                .padding(11)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .handCard(fill: Theme.muted, shadow: 3, radii: .small)
+                .handCard(fill: Theme.muted, shadow: 3, radii: .small, padding: 12)
                 .textSelection(.enabled)
         }
     }
@@ -425,11 +422,10 @@ struct FlowDiagram: View {
                     Text(node)
                         .font(Theme.hand(14))
                         .foregroundStyle(Theme.ink)
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 6)
                         .handCard(fill: index == 0 ? Theme.postit : .white,
                                   shadow: 3,
-                                  radii: index % 2 == 0 ? .small : WobbleRadii(tl: 5, tr: 13, bl: 12, br: 4))
+                                  radii: index % 2 == 0 ? .small : WobbleRadii(tl: 5, tr: 13, bl: 12, br: 4),
+                                  padding: 9)
                     Spacer()
                 }
                 if index < nodes.count - 1 {

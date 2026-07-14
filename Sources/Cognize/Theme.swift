@@ -83,10 +83,12 @@ struct HandCard: ViewModifier {
     var border: CGFloat = 2.5
     var rotate: Double = 0   // retained for call-site compatibility; kept level
     var radii: WobbleRadii = .card
+    var padding: CGFloat = 18   // interior breathing room between content and border
 
     func body(content: Content) -> some View {
         let shape = wobblyShape(radii)
         content
+            .padding(padding)
             .background(shape.fill(fill))
             .overlay(shape.strokeBorder(Theme.ink, lineWidth: border))
             .background(shape.fill(Theme.ink).offset(x: shadow, y: shadow))
@@ -97,8 +99,8 @@ extension View {
     /// Default hand-drawn card: white paper, wobbly ink border, hard shadow.
     func card() -> some View { modifier(HandCard()) }
     func handCard(fill: Color = .white, shadow: CGFloat = 4, rotate: Double = 0,
-                  radii: WobbleRadii = .card) -> some View {
-        modifier(HandCard(fill: fill, shadow: shadow, rotate: rotate, radii: radii))
+                  radii: WobbleRadii = .card, padding: CGFloat = 18) -> some View {
+        modifier(HandCard(fill: fill, shadow: shadow, rotate: rotate, radii: radii, padding: padding))
     }
 }
 

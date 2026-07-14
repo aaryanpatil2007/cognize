@@ -13,9 +13,7 @@ struct ThreadMessageView: View {
                 Text(message.text)
                     .font(Theme.body)
                     .foregroundStyle(Theme.ink)
-                    .padding(.horizontal, 13)
-                    .padding(.vertical, 8)
-                    .handCard(fill: Theme.postit, shadow: 3, radii: .card)
+                    .handCard(fill: Theme.postit, shadow: 3, radii: .card, padding: 12)
             }
         } else if message.text.isEmpty {
             HStack(spacing: 7) {
