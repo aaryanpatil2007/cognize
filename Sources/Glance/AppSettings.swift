@@ -7,6 +7,7 @@ final class AppSettings: ObservableObject {
 
     @AppStorage("ollamaModel") var ollamaModel = "qwen2.5vl:7b"
     @AppStorage("spokenReplies") var spokenReplies = false
+    @AppStorage("ttsVoice") var ttsVoice = ""
     @AppStorage("includeClipboard") var includeClipboard = false
     @AppStorage("screenHistoryEnabled") var screenHistoryEnabled = false
     @AppStorage("screenHistoryIntervalMin") var screenHistoryIntervalMin = 10

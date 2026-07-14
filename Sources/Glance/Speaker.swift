@@ -68,8 +68,28 @@ final class Speaker {
     }
 
     private var preferredVoice: AVSpeechSynthesisVoice? {
-        AVSpeechSynthesisVoice.speechVoices().first {
-            $0.language.hasPrefix("en") && $0.quality == .premium
-        } ?? AVSpeechSynthesisVoice(language: "en-US")
+        // Honor an explicit user choice first.
+        let chosen = AppSettings.shared.ttsVoice
+        if !chosen.isEmpty, let voice = AVSpeechSynthesisVoice(identifier: chosen) {
+            return voice
+        }
+        // Otherwise pick the highest-quality English voice available
+        // (premium/enhanced sound natural; default is the robotic fallback).
+        let english = AVSpeechSynthesisVoice.speechVoices().filter { $0.language.hasPrefix("en") }
+        return english.max { $0.quality.rawValue < $1.quality.rawValue }
+            ?? AVSpeechSynthesisVoice(language: "en-US")
+    }
+
+    /// English voices for the settings picker, best quality first.
+    static func availableVoices() -> [AVSpeechSynthesisVoice] {
+        AVSpeechSynthesisVoice.speechVoices()
+            .filter { $0.language.hasPrefix("en") }
+            .sorted { $0.quality.rawValue > $1.quality.rawValue }
+    }
+
+    /// True if any natural (enhanced/premium) voice is installed.
+    static var hasNaturalVoice: Bool {
+        AVSpeechSynthesisVoice.speechVoices()
+            .contains { $0.language.hasPrefix("en") && $0.quality != .default }
     }
 }

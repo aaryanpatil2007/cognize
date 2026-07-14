@@ -404,7 +404,8 @@ final class GlanceModel: ObservableObject {
                 }
 
                 var contextBlocks: [String] = []
-                if settings.memoryEnabled, let memoryBlock = memory.contextBlock(for: trimmed) {
+                if settings.memoryEnabled,
+                   let memoryBlock = await memory.contextBlock(for: trimmed, client: client) {
                     contextBlocks.append(memoryBlock)
                 }
                 let ambient = ContextInfo.current(includeClipboard: settings.includeClipboard)
@@ -439,7 +440,8 @@ final class GlanceModel: ObservableObject {
                                          images: lastScreenshot.map { [$0] })
                     messages.append(last)
                 }
-                let speakAloud = spoken || settings.spokenReplies
+                // Only speak when the user has explicitly enabled it.
+                let speakAloud = settings.spokenReplies
                 if speakAloud { Speaker.shared.beginStream() }
                 try await client.chat(messages: messages) { token in
                     Task { @MainActor in

@@ -1,4 +1,5 @@
 import Foundation
+import NaturalLanguage
 
 /// One long-term memory: a distilled fact about the user or their world.
 struct Memory: Codable, Identifiable {
@@ -42,43 +43,95 @@ final class MemoryStore {
         }
     }
 
-    // MARK: Retrieval
+    // MARK: Semantic retrieval
 
-    /// Top-k memories relevant to the query, scored by token overlap +
-    /// reinforcement + recency. Retrieved memories are reinforced.
-    func retrieve(for query: String, limit: Int = 6) -> [Memory] {
+    private static let embedding = NLEmbedding.sentenceEmbedding(for: .english)
+    private var vectorCache: [UUID: [Double]] = [:]
+    // Minimum cosine similarity to even consider a memory as a candidate.
+    private let similarityThreshold = 0.42
+
+    private func vector(_ text: String) -> [Double]? {
+        Self.embedding?.vector(for: text)
+    }
+
+    private func cosine(_ a: [Double], _ b: [Double]) -> Double {
+        guard a.count == b.count, !a.isEmpty else { return 0 }
+        var dot = 0.0, na = 0.0, nb = 0.0
+        for i in 0..<a.count { dot += a[i] * b[i]; na += a[i] * a[i]; nb += b[i] * b[i] }
+        return (na > 0 && nb > 0) ? dot / (sqrt(na) * sqrt(nb)) : 0
+    }
+
+    /// Candidate memories by semantic (cosine) similarity above threshold.
+    /// Falls back to token overlap only if embeddings are unavailable.
+    func retrieve(for query: String, limit: Int = 4) -> [Memory] {
         guard !memories.isEmpty else { return [] }
-        let queryTokens = Self.tokens(query)
-        let now = Date()
 
-        let scored: [(Memory, Double)] = memories.map { memory in
-            let memTokens = Self.tokens(memory.text)
-            let overlap = Double(queryTokens.intersection(memTokens).count)
-            let reinforcement = min(2.0, Double(memory.reinforcements) * 0.25)
-            let ageDays = now.timeIntervalSince(memory.updated) / 86_400
-            let recency = max(0, 1.5 - ageDays / 30)     // fades over ~45 days
-            // Identity/preference memories are almost always relevant.
-            let base = (memory.category == "identity" || memory.category == "preference") ? 1.0 : 0
-            return (memory, overlap * 2 + reinforcement + recency + base)
+        guard let qv = vector(query) else {
+            // Fallback: token overlap.
+            let qt = Self.tokens(query)
+            return memories
+                .map { ($0, Double(qt.intersection(Self.tokens($0.text)).count)) }
+                .filter { $0.1 >= 2 }
+                .sorted { $0.1 > $1.1 }
+                .prefix(limit).map(\.0)
         }
 
-        let top = scored.sorted { $0.1 > $1.1 }.prefix(limit).filter { $0.1 > 0.8 }.map(\.0)
+        let scored: [(Memory, Double)] = memories.compactMap { memory in
+            let mv: [Double]
+            if let cached = vectorCache[memory.id] {
+                mv = cached
+            } else if let computed = vector(memory.text) {
+                vectorCache[memory.id] = computed
+                mv = computed
+            } else {
+                return nil
+            }
+            return (memory, cosine(qv, mv))
+        }
+
+        let top = scored
+            .filter { $0.1 >= similarityThreshold }
+            .sorted { $0.1 > $1.1 }
+            .prefix(limit).map(\.0)
         for memory in top {
             if let idx = memories.firstIndex(where: { $0.id == memory.id }) {
                 memories[idx].reinforcements += 1
             }
         }
-        save()
+        if !top.isEmpty { save() }
         return top
     }
 
-    func contextBlock(for query: String) -> String? {
-        let relevant = retrieve(for: query)
-        guard !relevant.isEmpty else { return nil }
-        let lines = relevant.map { "- \($0.text)" }.joined(separator: "\n")
+    /// Two-stage relevance: semantic shortlist, then an LLM confirmation that
+    /// each candidate is actually worth referencing for THIS message. Returns
+    /// a context block only for memories that pass both — so unrelated facts
+    /// from other conversations never leak in.
+    func contextBlock(for query: String, client: OllamaClient) async -> String? {
+        let candidates = retrieve(for: query)
+        guard !candidates.isEmpty else { return nil }
+
+        let list = candidates.enumerated()
+            .map { "\($0.offset): \($0.element.text)" }.joined(separator: "\n")
+        let prompt = """
+        The user just said: "\(query)"
+        Below are facts you remember about them. Reply with the numbers of ONLY the facts that are directly relevant to responding to this specific message. If none are relevant, reply exactly NONE. Reply with just numbers separated by commas, nothing else.
+        \(list)
+        """
+        guard let decision = try? await client.complete(
+            messages: [OllamaMessage(role: "user", content: prompt)]) else {
+            return nil   // when unsure, inject nothing rather than risk a leak
+        }
+        if decision.uppercased().contains("NONE") { return nil }
+        let picked = decision
+            .components(separatedBy: CharacterSet(charactersIn: ", \n"))
+            .compactMap { Int($0) }
+            .filter { candidates.indices.contains($0) }
+        guard !picked.isEmpty else { return nil }
+
+        let lines = picked.map { "- \(candidates[$0].text)" }.joined(separator: "\n")
         return """
-        [Things you remember about this user from past conversations — use them \
-        naturally when relevant; never recite this list or mention "memory"]
+        [Relevant things you remember about this user — weave in naturally only \
+        if they help; never recite this list or mention "memory"]
         \(lines)
         """
     }
@@ -139,6 +192,7 @@ final class MemoryStore {
                 memories[idx].text = up.text
                 memories[idx].updated = Date()
                 memories[idx].reinforcements += 1
+                vectorCache[memories[idx].id] = nil   // text changed → re-embed
             }
         }
         for add in ops.add ?? [] {
@@ -170,6 +224,7 @@ final class MemoryStore {
 
     func clear() {
         memories = []
+        vectorCache = [:]
         save()
     }
 

@@ -1,4 +1,10 @@
 import SwiftUI
+import AVFoundation
+
+private func voiceLabel(_ voice: AVSpeechSynthesisVoice) -> String {
+    let quality = ["", " (Default)", " (Enhanced)", " (Premium)"][min(3, voice.quality.rawValue)]
+    return voice.name + quality
+}
 
 // MARK: - Past conversations
 
@@ -136,6 +142,28 @@ struct SettingsView: View {
                 settingsSection("Voice") {
                     Toggle("Speak replies aloud", isOn: settings.$spokenReplies)
                         .font(Theme.body)
+                    HStack {
+                        Text("Voice")
+                            .font(Theme.body)
+                            .foregroundStyle(Theme.textPrimary)
+                        Spacer()
+                        Picker("", selection: settings.$ttsVoice) {
+                            Text("Best available").tag("")
+                            ForEach(Speaker.availableVoices(), id: \.identifier) { voice in
+                                Text(voiceLabel(voice)).tag(voice.identifier)
+                            }
+                        }
+                        .labelsHidden()
+                        .frame(width: 170)
+                    }
+                    if !Speaker.hasNaturalVoice {
+                        Text("Your Mac only has robotic default voices. For natural speech, open System Settings → Accessibility → Spoken Content → System Voice → Manage Voices, and download an English voice marked (Enhanced) or (Premium) — e.g. Ava, Zoe, or Evan.")
+                            .font(.system(size: 10.5))
+                            .foregroundStyle(Theme.textSecondary)
+                        NotionButton(title: "Open Voice Settings", primary: false) {
+                            NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.universalaccess?SpokenContent")!)
+                        }
+                    }
                 }
 
                 settingsSection("Context") {
