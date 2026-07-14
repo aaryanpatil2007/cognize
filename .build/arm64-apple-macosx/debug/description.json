@@ -28,7 +28,15 @@
         },
         {
           "kind" : "file",
+          "name" : "/Users/aaryanpatil/glance/Sources/Glance/AppSettings.swift"
+        },
+        {
+          "kind" : "file",
           "name" : "/Users/aaryanpatil/glance/Sources/Glance/ChatView.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/aaryanpatil/glance/Sources/Glance/ContextInfo.swift"
         },
         {
           "kind" : "file",
@@ -36,7 +44,15 @@
         },
         {
           "kind" : "file",
+          "name" : "/Users/aaryanpatil/glance/Sources/Glance/KnowledgeTools.swift"
+        },
+        {
+          "kind" : "file",
           "name" : "/Users/aaryanpatil/glance/Sources/Glance/Markdown.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/aaryanpatil/glance/Sources/Glance/MemoryStore.swift"
         },
         {
           "kind" : "file",
@@ -48,7 +64,19 @@
         },
         {
           "kind" : "file",
+          "name" : "/Users/aaryanpatil/glance/Sources/Glance/PanelsViews.swift"
+        },
+        {
+          "kind" : "file",
           "name" : "/Users/aaryanpatil/glance/Sources/Glance/ScreenCapture.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/aaryanpatil/glance/Sources/Glance/ScreenHistory.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/aaryanpatil/glance/Sources/Glance/Speaker.swift"
         },
         {
           "kind" : "file",
@@ -92,12 +120,19 @@
       "moduleOutputPath" : "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Modules/Glance.swiftmodule",
       "objects" : [
         "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/AppDelegate.swift.o",
+        "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/AppSettings.swift.o",
         "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/ChatView.swift.o",
+        "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/ContextInfo.swift.o",
         "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/GlanceModel.swift.o",
+        "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/KnowledgeTools.swift.o",
         "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/Markdown.swift.o",
+        "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/MemoryStore.swift.o",
         "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/OllamaClient.swift.o",
         "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/PanelController.swift.o",
+        "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/PanelsViews.swift.o",
         "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/ScreenCapture.swift.o",
+        "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/ScreenHistory.swift.o",
+        "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/Speaker.swift.o",
         "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/SpeechRecognizer.swift.o",
         "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/Theme.swift.o",
         "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/Views.swift.o",
@@ -150,7 +185,15 @@
         },
         {
           "kind" : "file",
+          "name" : "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/AppSettings.swift.o"
+        },
+        {
+          "kind" : "file",
           "name" : "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/ChatView.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/ContextInfo.swift.o"
         },
         {
           "kind" : "file",
@@ -158,7 +201,15 @@
         },
         {
           "kind" : "file",
+          "name" : "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/KnowledgeTools.swift.o"
+        },
+        {
+          "kind" : "file",
           "name" : "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/Markdown.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/MemoryStore.swift.o"
         },
         {
           "kind" : "file",
@@ -170,7 +221,19 @@
         },
         {
           "kind" : "file",
+          "name" : "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/PanelsViews.swift.o"
+        },
+        {
+          "kind" : "file",
           "name" : "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/ScreenCapture.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/ScreenHistory.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/Speaker.swift.o"
         },
         {
           "kind" : "file",
@@ -208,12 +271,19 @@
       "prepareForIndexing" : false,
       "sources" : [
         "/Users/aaryanpatil/glance/Sources/Glance/AppDelegate.swift",
+        "/Users/aaryanpatil/glance/Sources/Glance/AppSettings.swift",
         "/Users/aaryanpatil/glance/Sources/Glance/ChatView.swift",
+        "/Users/aaryanpatil/glance/Sources/Glance/ContextInfo.swift",
         "/Users/aaryanpatil/glance/Sources/Glance/GlanceModel.swift",
+        "/Users/aaryanpatil/glance/Sources/Glance/KnowledgeTools.swift",
         "/Users/aaryanpatil/glance/Sources/Glance/Markdown.swift",
+        "/Users/aaryanpatil/glance/Sources/Glance/MemoryStore.swift",
         "/Users/aaryanpatil/glance/Sources/Glance/OllamaClient.swift",
         "/Users/aaryanpatil/glance/Sources/Glance/PanelController.swift",
+        "/Users/aaryanpatil/glance/Sources/Glance/PanelsViews.swift",
         "/Users/aaryanpatil/glance/Sources/Glance/ScreenCapture.swift",
+        "/Users/aaryanpatil/glance/Sources/Glance/ScreenHistory.swift",
+        "/Users/aaryanpatil/glance/Sources/Glance/Speaker.swift",
         "/Users/aaryanpatil/glance/Sources/Glance/SpeechRecognizer.swift",
         "/Users/aaryanpatil/glance/Sources/Glance/Theme.swift",
         "/Users/aaryanpatil/glance/Sources/Glance/Views.swift",
@@ -239,12 +309,19 @@
       "-incremental",
       "-c",
       "/Users/aaryanpatil/glance/Sources/Glance/AppDelegate.swift",
+      "/Users/aaryanpatil/glance/Sources/Glance/AppSettings.swift",
       "/Users/aaryanpatil/glance/Sources/Glance/ChatView.swift",
+      "/Users/aaryanpatil/glance/Sources/Glance/ContextInfo.swift",
       "/Users/aaryanpatil/glance/Sources/Glance/GlanceModel.swift",
+      "/Users/aaryanpatil/glance/Sources/Glance/KnowledgeTools.swift",
       "/Users/aaryanpatil/glance/Sources/Glance/Markdown.swift",
+      "/Users/aaryanpatil/glance/Sources/Glance/MemoryStore.swift",
       "/Users/aaryanpatil/glance/Sources/Glance/OllamaClient.swift",
       "/Users/aaryanpatil/glance/Sources/Glance/PanelController.swift",
+      "/Users/aaryanpatil/glance/Sources/Glance/PanelsViews.swift",
       "/Users/aaryanpatil/glance/Sources/Glance/ScreenCapture.swift",
+      "/Users/aaryanpatil/glance/Sources/Glance/ScreenHistory.swift",
+      "/Users/aaryanpatil/glance/Sources/Glance/Speaker.swift",
       "/Users/aaryanpatil/glance/Sources/Glance/SpeechRecognizer.swift",
       "/Users/aaryanpatil/glance/Sources/Glance/Theme.swift",
       "/Users/aaryanpatil/glance/Sources/Glance/Views.swift",
@@ -334,7 +411,15 @@
         },
         {
           "kind" : "file",
+          "name" : "/Users/aaryanpatil/glance/Sources/Glance/AppSettings.swift"
+        },
+        {
+          "kind" : "file",
           "name" : "/Users/aaryanpatil/glance/Sources/Glance/ChatView.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/aaryanpatil/glance/Sources/Glance/ContextInfo.swift"
         },
         {
           "kind" : "file",
@@ -342,7 +427,15 @@
         },
         {
           "kind" : "file",
+          "name" : "/Users/aaryanpatil/glance/Sources/Glance/KnowledgeTools.swift"
+        },
+        {
+          "kind" : "file",
           "name" : "/Users/aaryanpatil/glance/Sources/Glance/Markdown.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/aaryanpatil/glance/Sources/Glance/MemoryStore.swift"
         },
         {
           "kind" : "file",
@@ -354,7 +447,19 @@
         },
         {
           "kind" : "file",
+          "name" : "/Users/aaryanpatil/glance/Sources/Glance/PanelsViews.swift"
+        },
+        {
+          "kind" : "file",
           "name" : "/Users/aaryanpatil/glance/Sources/Glance/ScreenCapture.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/aaryanpatil/glance/Sources/Glance/ScreenHistory.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/aaryanpatil/glance/Sources/Glance/Speaker.swift"
         },
         {
           "kind" : "file",
@@ -400,7 +505,15 @@
         },
         {
           "kind" : "file",
+          "name" : "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/AppSettings.swift.o"
+        },
+        {
+          "kind" : "file",
           "name" : "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/ChatView.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/ContextInfo.swift.o"
         },
         {
           "kind" : "file",
@@ -408,7 +521,15 @@
         },
         {
           "kind" : "file",
+          "name" : "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/KnowledgeTools.swift.o"
+        },
+        {
+          "kind" : "file",
           "name" : "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/Markdown.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/MemoryStore.swift.o"
         },
         {
           "kind" : "file",
@@ -420,7 +541,19 @@
         },
         {
           "kind" : "file",
+          "name" : "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/PanelsViews.swift.o"
+        },
+        {
+          "kind" : "file",
           "name" : "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/ScreenCapture.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/ScreenHistory.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/Speaker.swift.o"
         },
         {
           "kind" : "file",

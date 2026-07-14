@@ -51,6 +51,14 @@ struct ChatInputBar: View {
                 .lineLimit(1...4)
                 .focused($focused)
                 .onSubmit(submit)
+                .onAppear {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { focused = true }
+                }
+                .onChange(of: model.isExpanded) {
+                    if model.isExpanded {
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { focused = true }
+                    }
+                }
             Button(action: submit) {
                 Image(systemName: "arrow.up")
                     .font(.system(size: 11, weight: .bold))

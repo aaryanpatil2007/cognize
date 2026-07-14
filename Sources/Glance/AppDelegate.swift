@@ -5,32 +5,68 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     var panelController: PanelController!
     private var voiceController: VoiceController?
     private var hotKeyRef: EventHotKeyRef?
+    private var selectionHotKeyRef: EventHotKeyRef?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         panelController = PanelController()
         panelController.show()
         registerHotKey()
         voiceController = VoiceController { [weak self] transcript in
-            self?.panelController.ask(transcript)
+            self?.panelController.ask(transcript, spoken: true)
         }
     }
 
-    // ⌥⌘G toggles the panel
+    /// ⌥⌘S: grab the current selection (via a synthesized ⌘C) and ask
+    /// Glance about just that text.
+    private func askAboutSelection() {
+        let pasteboard = NSPasteboard.general
+        let saved = pasteboard.string(forType: .string)
+
+        let source = CGEventSource(stateID: .combinedSessionState)
+        let cDown = CGEvent(keyboardEventSource: source, virtualKey: 8, keyDown: true) // 'c'
+        cDown?.flags = .maskCommand
+        let cUp = CGEvent(keyboardEventSource: source, virtualKey: 8, keyDown: false)
+        cUp?.flags = .maskCommand
+        cDown?.post(tap: .cghidEventTap)
+        cUp?.post(tap: .cghidEventTap)
+
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { [weak self] in
+            let selection = pasteboard.string(forType: .string)?
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+            // Restore what the user had on their clipboard.
+            if let saved {
+                pasteboard.clearContents()
+                pasteboard.setString(saved, forType: .string)
+            }
+            guard let selection, !selection.isEmpty, selection != saved else { return }
+            self?.panelController.ask("Explain this selected text:\n\n\(selection.prefix(1500))")
+        }
+    }
+
+    // ⌥⌘G toggles the panel; ⌥⌘S asks about the selected text.
     private func registerHotKey() {
-        let hotKeyID = EventHotKeyID(signature: OSType(0x474C4E43), id: 1) // 'GLNC'
         var eventType = EventTypeSpec(eventClass: OSType(kEventClassKeyboard),
                                       eventKind: UInt32(kEventHotKeyPressed))
-        InstallEventHandler(GetApplicationEventTarget(), { _, _, userData -> OSStatus in
+        InstallEventHandler(GetApplicationEventTarget(), { _, event, userData -> OSStatus in
+            var hotKeyID = EventHotKeyID()
+            GetEventParameter(event, EventParamName(kEventParamDirectObject),
+                              EventParamType(typeEventHotKeyID), nil,
+                              MemoryLayout<EventHotKeyID>.size, nil, &hotKeyID)
             let delegate = Unmanaged<AppDelegate>.fromOpaque(userData!).takeUnretainedValue()
-            DispatchQueue.main.async { delegate.panelController.toggle() }
+            let id = hotKeyID.id
+            DispatchQueue.main.async {
+                if id == 1 { delegate.panelController.toggle() }
+                if id == 2 { delegate.askAboutSelection() }
+            }
             return noErr
         }, 1, &eventType, Unmanaged.passUnretained(self).toOpaque(), nil)
 
-        RegisterEventHotKey(UInt32(kVK_ANSI_G),
-                            UInt32(optionKey | cmdKey),
-                            hotKeyID,
-                            GetApplicationEventTarget(),
-                            0,
-                            &hotKeyRef)
+        let toggleID = EventHotKeyID(signature: OSType(0x474C4E43), id: 1) // 'GLNC'
+        RegisterEventHotKey(UInt32(kVK_ANSI_G), UInt32(optionKey | cmdKey),
+                            toggleID, GetApplicationEventTarget(), 0, &hotKeyRef)
+
+        let selectionID = EventHotKeyID(signature: OSType(0x474C4E43), id: 2)
+        RegisterEventHotKey(UInt32(kVK_ANSI_S), UInt32(optionKey | cmdKey),
+                            selectionID, GetApplicationEventTarget(), 0, &selectionHotKeyRef)
     }
 }

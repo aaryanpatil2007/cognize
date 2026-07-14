@@ -1,0 +1,183 @@
+import SwiftUI
+
+// MARK: - Past conversations
+
+struct ThreadListView: View {
+    @ObservedObject var model: GlanceModel
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ScrollView {
+                VStack(spacing: 6) {
+                    if model.threads.isEmpty {
+                        Text("No conversations yet")
+                            .font(Theme.body)
+                            .italic()
+                            .foregroundStyle(Theme.textSecondary)
+                            .padding(.top, 40)
+                    }
+                    ForEach(model.threads.sorted { $0.created > $1.created }) { thread in
+                        ThreadRow(thread: thread,
+                                  isCurrent: thread.id == model.currentThreadID,
+                                  select: { model.switchTo(threadID: thread.id) },
+                                  delete: { model.deleteThread(threadID: thread.id) })
+                    }
+                }
+                .padding(12)
+            }
+            .background(Theme.bgSecondary)
+            Divider().overlay(Theme.border)
+            NotionButton(title: "New conversation", primary: true) {
+                model.newThread()
+            }
+            .padding(12)
+            .frame(maxWidth: .infinity)
+            .background(Color.white)
+        }
+    }
+}
+
+struct ThreadRow: View {
+    let thread: GlanceThread
+    let isCurrent: Bool
+    let select: () -> Void
+    let delete: () -> Void
+    @State private var hovering = false
+
+    private var dateText: String {
+        let formatter = DateFormatter()
+        formatter.dateStyle = .medium
+        formatter.timeStyle = .short
+        return formatter.string(from: thread.created)
+    }
+
+    var body: some View {
+        HStack(spacing: 8) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(thread.title)
+                    .font(.system(size: 12.5, weight: isCurrent ? .semibold : .regular))
+                    .foregroundStyle(Theme.textPrimary)
+                    .lineLimit(1)
+                Text(dateText)
+                    .font(.system(size: 10))
+                    .foregroundStyle(Theme.textSecondary)
+            }
+            Spacer()
+            if hovering {
+                Button(action: delete) {
+                    Image(systemName: "trash")
+                        .font(.system(size: 10))
+                        .foregroundStyle(Theme.textSecondary)
+                        .frame(width: 22, height: 22)
+                }
+                .buttonStyle(HoverButtonStyle())
+            }
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 7)
+        .background(
+            RoundedRectangle(cornerRadius: 7, style: .continuous)
+                .fill(isCurrent ? Theme.accent.opacity(0.08) : (hovering ? Theme.hover : Color.white))
+                .overlay(RoundedRectangle(cornerRadius: 7, style: .continuous)
+                    .strokeBorder(isCurrent ? Theme.accent.opacity(0.4) : Theme.border,
+                                  lineWidth: Theme.hairline))
+        )
+        .contentShape(Rectangle())
+        .onTapGesture(perform: select)
+        .onHover { hovering = $0 }
+    }
+}
+
+// MARK: - Settings
+
+struct SettingsView: View {
+    @ObservedObject var model: GlanceModel
+    @ObservedObject private var settings = AppSettings.shared
+    @State private var memoryCount = 0
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                settingsSection("Model") {
+                    HStack {
+                        Text("Ollama model")
+                            .font(Theme.body)
+                            .foregroundStyle(Theme.textPrimary)
+                        Spacer()
+                        TextField("qwen2.5vl:7b", text: settings.$ollamaModel)
+                            .textFieldStyle(.plain)
+                            .font(Theme.mono)
+                            .multilineTextAlignment(.trailing)
+                            .frame(width: 140)
+                    }
+                    Text("Any vision-capable Ollama model works. Change requires no restart.")
+                        .font(.system(size: 10.5))
+                        .foregroundStyle(Theme.textSecondary)
+                }
+
+                settingsSection("Voice") {
+                    Toggle("Speak replies aloud", isOn: settings.$spokenReplies)
+                        .font(Theme.body)
+                }
+
+                settingsSection("Context") {
+                    Toggle("Include clipboard in questions", isOn: settings.$includeClipboard)
+                        .font(Theme.body)
+                    Toggle("Long-term memory", isOn: settings.$memoryEnabled)
+                        .font(Theme.body)
+                    HStack {
+                        Text("\(memoryCount) memories stored")
+                            .font(.system(size: 10.5))
+                            .foregroundStyle(Theme.textSecondary)
+                        Spacer()
+                        NotionButton(title: "Forget all", primary: false) {
+                            model.memory.clear()
+                            memoryCount = 0
+                        }
+                    }
+                }
+
+                settingsSection("Screen history") {
+                    Toggle("Record a private screen timeline", isOn: settings.$screenHistoryEnabled)
+                        .font(Theme.body)
+                        .onChange(of: settings.screenHistoryEnabled) {
+                            model.screenHistory.applySettings()
+                        }
+                    if settings.screenHistoryEnabled {
+                        Stepper("Every \(settings.screenHistoryIntervalMin) min",
+                                value: settings.$screenHistoryIntervalMin, in: 2...60, step: 2)
+                            .font(Theme.body)
+                            .onChange(of: settings.screenHistoryIntervalMin) {
+                                model.screenHistory.applySettings()
+                            }
+                    }
+                    Text("Summaries stay on this Mac. Ask \"what was I reading earlier?\"")
+                        .font(.system(size: 10.5))
+                        .foregroundStyle(Theme.textSecondary)
+                    NotionButton(title: "Clear timeline", primary: false) {
+                        model.screenHistory.clear()
+                    }
+                }
+            }
+            .padding(16)
+            .toggleStyle(.switch)
+            .controlSize(.mini)
+            .tint(Theme.accent)
+        }
+        .background(Theme.bgSecondary)
+        .onAppear { memoryCount = model.memory.memories.count }
+    }
+
+    @ViewBuilder
+    private func settingsSection(_ title: String, @ViewBuilder content: () -> some View) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(title.uppercased())
+                .font(.system(size: 10, weight: .semibold))
+                .tracking(1.3)
+                .foregroundStyle(Theme.textSecondary)
+            content()
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .card()
+    }
+}

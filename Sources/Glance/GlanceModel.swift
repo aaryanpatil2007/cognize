@@ -7,8 +7,21 @@ struct ChatMessage: Identifiable, Equatable, Codable {
     var text: String
 }
 
-/// Persists the conversation + analysis across launches.
+struct GlanceThread: Codable, Identifiable {
+    var id = UUID()
+    var title = "New conversation"
+    var created = Date()
+    var analysis = ""
+    var chat: [ChatMessage] = []
+}
+
 private struct SavedState: Codable {
+    var threads: [GlanceThread]
+    var currentID: UUID?
+}
+
+// Legacy single-thread format, migrated on first load.
+private struct LegacyState: Codable {
     var analysis: String
     var chat: [ChatMessage]
 }
@@ -22,11 +35,18 @@ final class GlanceModel: ObservableObject {
     @Published var errorMessage: String?
     @Published var chat: [ChatMessage] = []
     @Published var isReplying = false
+    @Published var threads: [GlanceThread] = []
+    @Published var currentThreadID: UUID?
+    @Published var showThreads = false
+    @Published var showSettings = false
 
     var onToggle: (() -> Void)?
 
-    private let client = OllamaClient()
+    let memory = MemoryStore()
+    let screenHistory = ScreenHistory()
+    private var client: OllamaClient { OllamaClient(model: AppSettings.shared.ollamaModel) }
     private var lastScreenshot: String?
+    private var lastOCR: String?
     private var analysisTask: Task<Void, Never>?
 
     private static var stateURL: URL {
@@ -37,19 +57,121 @@ final class GlanceModel: ObservableObject {
     }
 
     init() {
-        if let data = try? Data(contentsOf: Self.stateURL),
-           let saved = try? JSONDecoder().decode(SavedState.self, from: data) {
-            analysis = saved.analysis
-            chat = saved.chat
+        load()
+    }
+
+    // MARK: Persistence & threads
+
+    private func load() {
+        guard let data = try? Data(contentsOf: Self.stateURL) else { return }
+        if let saved = try? JSONDecoder().decode(SavedState.self, from: data) {
+            threads = saved.threads
+            if let id = saved.currentID, let thread = threads.first(where: { $0.id == id }) {
+                currentThreadID = id
+                analysis = thread.analysis
+                chat = thread.chat
+            }
+        } else if let legacy = try? JSONDecoder().decode(LegacyState.self, from: data),
+                  !legacy.analysis.isEmpty || !legacy.chat.isEmpty {
+            var thread = GlanceThread(analysis: legacy.analysis, chat: legacy.chat)
+            thread.title = "Earlier conversation"
+            threads = [thread]
+            currentThreadID = thread.id
+            analysis = thread.analysis
+            chat = thread.chat
         }
     }
 
     private func save() {
-        let state = SavedState(analysis: analysis, chat: chat)
+        syncCurrentThread()
+        let state = SavedState(threads: threads, currentID: currentThreadID)
         if let data = try? JSONEncoder().encode(state) {
             try? data.write(to: Self.stateURL, options: .atomic)
         }
     }
+
+    private func syncCurrentThread() {
+        guard analysis.count + chat.count > 0 else { return }
+        if let idx = threads.firstIndex(where: { $0.id == currentThreadID }) {
+            threads[idx].analysis = analysis
+            threads[idx].chat = chat
+        } else {
+            var thread = GlanceThread(analysis: analysis, chat: chat)
+            threads.append(thread)
+            currentThreadID = thread.id
+            generateTitle(for: thread.id)
+        }
+    }
+
+    func switchTo(threadID: UUID) {
+        syncCurrentThread()
+        guard let thread = threads.first(where: { $0.id == threadID }) else { return }
+        analysisTask?.cancel()
+        isAnalyzing = false
+        currentThreadID = thread.id
+        analysis = thread.analysis
+        chat = thread.chat
+        errorMessage = nil
+        showThreads = false
+        save()
+    }
+
+    func deleteThread(threadID: UUID) {
+        threads.removeAll { $0.id == threadID }
+        if currentThreadID == threadID {
+            currentThreadID = nil
+            analysis = ""
+            chat = []
+            errorMessage = nil
+        }
+        save()
+    }
+
+    /// Manual reset: archive nothing, wipe the current thread, start fresh.
+    func reset() {
+        analysisTask?.cancel()
+        if let id = currentThreadID { threads.removeAll { $0.id == id } }
+        currentThreadID = nil
+        chat = []
+        analysis = ""
+        errorMessage = nil
+        isReplying = false
+        save()
+        beginAnalysis()
+    }
+
+    /// Keep the current conversation, start a new one alongside it.
+    func newThread() {
+        syncCurrentThread()
+        analysisTask?.cancel()
+        currentThreadID = nil
+        chat = []
+        analysis = ""
+        errorMessage = nil
+        isReplying = false
+        showThreads = false
+        save()
+        beginAnalysis()
+    }
+
+    private func generateTitle(for threadID: UUID) {
+        Task {
+            guard let idx = threads.firstIndex(where: { $0.id == threadID }) else { return }
+            let seed = String((threads[idx].analysis + " " +
+                               threads[idx].chat.map(\.text).joined(separator: " ")).prefix(600))
+            let prompt = "Write a 3-6 word title for this conversation. Reply with ONLY the title, no quotes:\n\(seed)"
+            if let title = try? await client.complete(messages: [OllamaMessage(role: "user", content: prompt)]) {
+                let clean = title.trimmingCharacters(in: CharacterSet(charactersIn: " \n\"'"))
+                if !clean.isEmpty, clean.count < 60,
+                   let idx = threads.firstIndex(where: { $0.id == threadID }) {
+                    threads[idx].title = clean
+                    save()
+                }
+            }
+        }
+    }
+
+    // MARK: Prompts
 
     static let analysisPrompt = """
     You are Glance, an on-screen copilot that can see the user's screen right now. Write a briefing in Markdown, tailored ENTIRELY to what is actually on their screen — decide the structure yourself.
@@ -67,26 +189,15 @@ final class GlanceModel: ObservableObject {
     """
 
     static let chatSystemPrompt = """
-    You are Glance, a concise, expert assistant who naturally sees the user's screen at all times. Answer questions about anything visible. When an answer has real structure, use rich Markdown: `##` section headings named for the content, bullet lists, and — only for genuine multi-step processes — a fenced `flow` code block with lines like `Meaningful label -> Meaningful label` (2-5 real words per label, never bare numbers). Short answers should just be a sentence or two, unadorned. Speak in second person ("your screen", "your code", "your tab"). NEVER mention screenshots, images, captures, "the image", or how you see the screen — you just see it.
+    You are Glance, a concise, expert assistant who naturally sees the user's screen at all times. Answer questions about anything visible. When an answer has real structure, use rich Markdown: `##` section headings named for the content, bullet lists, and — only for genuine multi-step processes — a fenced `flow` code block with lines like `Meaningful label -> Meaningful label` (2-5 real words per label, never bare numbers). You may also include a fenced code block with language `actions` containing lines `OPEN <url>` or `COPY <text>` when offering the user a link to visit or text worth copying — these render as buttons. Short answers should just be a sentence or two, unadorned. Speak in second person ("your screen", "your code", "your tab"). NEVER mention screenshots, images, captures, "the image", or how you see the screen — you just see it.
     """
 
-    /// Called when the panel expands. Only auto-analyzes a fresh chat —
-    /// an ongoing conversation reopens exactly where it left off.
+    // MARK: Analysis
+
     func panelOpened() {
         if chat.isEmpty && analysis.isEmpty && !isAnalyzing {
             beginAnalysis()
         }
-    }
-
-    /// Manual reset: wipe the conversation and start fresh with a new analysis.
-    func reset() {
-        analysisTask?.cancel()
-        chat = []
-        analysis = ""
-        errorMessage = nil
-        isReplying = false
-        save()
-        beginAnalysis()
     }
 
     func beginAnalysis() {
@@ -98,16 +209,25 @@ final class GlanceModel: ObservableObject {
         analysisTask = Task {
             do {
                 guard await client.isRunning() else { throw OllamaError.notRunning }
-                let shot = try await ScreenCapture.captureJPEGBase64()
-                lastScreenshot = shot
+                let capture = try await ScreenCapture.captureWithOCR()
+                lastScreenshot = capture.base64
+                lastOCR = capture.text
                 try Task.checkCancellation()
-                let messages = [OllamaMessage(role: "user",
-                                              content: Self.analysisPrompt,
-                                              images: [shot])]
+
+                var content = Self.analysisPrompt
+                let ambient = ContextInfo.current(includeClipboard: false)
+                if !ambient.isEmpty { content += "\n\n[\(ambient)]" }
+                if let ocr = capture.text {
+                    content += "\n\n[Text visible on the screen, via perfect reading — trust this over blurry pixels:\n\(ocr)]"
+                }
+
+                let messages = [OllamaMessage(role: "user", content: content,
+                                              images: [capture.base64])]
                 try await client.chat(messages: messages) { token in
                     Task { @MainActor in self.analysis += token }
                 }
                 save()
+                if currentThreadID == nil { syncCurrentThread(); save() }
             } catch is CancellationError {
                 // superseded by a newer analysis
             } catch {
@@ -117,15 +237,100 @@ final class GlanceModel: ObservableObject {
         }
     }
 
-    /// Decides whether the question needs live web data; if so, searches and
-    /// returns a context block to prepend to the user's message.
-    private func webContextIfNeeded(for question: String) async -> String? {
+    // MARK: Chat
+
+    func send(_ question: String, spoken: Bool = false) {
+        let trimmed = question.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty, !isReplying else { return }
+        chat.append(ChatMessage(role: .user, text: trimmed))
+        chat.append(ChatMessage(role: .assistant, text: ""))
+        isReplying = true
+
+        Task {
+            do {
+                let settings = AppSettings.shared
+
+                // Fresh capture per question so answers reflect the current screen.
+                if let capture = try? await ScreenCapture.captureWithOCR() {
+                    lastScreenshot = capture.base64
+                    lastOCR = capture.text
+                }
+
+                var contextBlocks: [String] = []
+                if settings.memoryEnabled, let memoryBlock = memory.contextBlock(for: trimmed) {
+                    contextBlocks.append(memoryBlock)
+                }
+                let ambient = ContextInfo.current(includeClipboard: settings.includeClipboard)
+                if !ambient.isEmpty { contextBlocks.append("[\(ambient)]") }
+                if let ocr = lastOCR {
+                    contextBlocks.append("[Text visible on the screen, via perfect reading:\n\(ocr)]")
+                }
+                if let tool = await toolContext(for: trimmed) {
+                    contextBlocks.append(tool)
+                }
+
+                var messages: [OllamaMessage] = [
+                    OllamaMessage(role: "system", content: Self.chatSystemPrompt)
+                ]
+                for message in chat.dropLast() where !message.text.isEmpty {
+                    messages.append(OllamaMessage(role: message.role == .user ? "user" : "assistant",
+                                                  content: message.text))
+                }
+                if var last = messages.popLast() {
+                    let content = (contextBlocks + [last.content]).joined(separator: "\n\n")
+                    last = OllamaMessage(role: last.role, content: content,
+                                         images: lastScreenshot.map { [$0] })
+                    messages.append(last)
+                }
+                try await client.chat(messages: messages) { token in
+                    Task { @MainActor in
+                        if let idx = self.chat.indices.last { self.chat[idx].text += token }
+                    }
+                }
+                save()
+
+                let reply = chat.last?.text ?? ""
+                if spoken || settings.spokenReplies { Speaker.shared.speak(reply) }
+                if chat.count == 2 { generateTitle(for: currentThreadID ?? UUID()) }
+
+                // Consolidate long-term memory in the background.
+                if settings.memoryEnabled {
+                    let exchange = "User: \(trimmed)\nAssistant: \(reply.prefix(800))"
+                    let memoryClient = client
+                    Task.detached { [memory] in
+                        await memory.consolidate(exchange: exchange, client: memoryClient)
+                    }
+                }
+            } catch {
+                if let idx = chat.indices.last, chat[idx].text.isEmpty {
+                    chat[idx].text = "⚠️ \(error.localizedDescription)"
+                }
+            }
+            isReplying = false
+        }
+    }
+
+    // MARK: Tool routing
+
+    /// Routes the question to the right free tool (all keyless):
+    /// local math, weather, Wikipedia, Hacker News, arXiv, screen timeline,
+    /// or general web search.
+    private func toolContext(for question: String) async -> String? {
+        // Pure arithmetic never needs the model.
+        if let math = KnowledgeTools.calculate(question) {
+            return "[\(math)]"
+        }
+
         let decisionPrompt = """
         A user asked: "\(question)"
         Pick exactly ONE reply, nothing else:
-        WEATHER: <city or place name>  — if they are asking about current weather or forecast for a place
-        SEARCH: <short web search query>  — if answering well requires live or recent information from the internet (news, prices, sports, events, or facts you may not know)
-        NO  — if it is about their screen, general knowledge you are confident about, or conversation
+        WEATHER: <city or place>  — current weather/forecast for a place
+        WIKI: <topic>  — established encyclopedic knowledge (people, places, concepts, history, science)
+        HN: <query>  — tech/startup community discussion
+        ARXIV: <query>  — academic papers or research
+        HISTORY  — they are asking what THEY were doing/reading/working on earlier today
+        SEARCH: <short query>  — other live or recent info (news, prices, sports, current events)
+        NO  — about their screen, this conversation, or things you confidently know
         """
         guard let decision = try? await client.complete(
             messages: [OllamaMessage(role: "user", content: decisionPrompt)]) else { return nil }
@@ -139,12 +344,29 @@ final class GlanceModel: ObservableObject {
             return value.isEmpty ? nil : value
         }
 
+        func wrap(_ block: String) -> String {
+            "[Live data — answer from this accurately and naturally; never mention this block]\n\(block)"
+        }
+
         if let place = argument(after: "WEATHER:") {
-            if let report = await Weather.current(location: place) {
-                return "[\(report) Use this to answer naturally; never mention this block.]"
-            }
-            // Geocoding failed — fall through to a web search for it.
+            if let report = await Weather.current(location: place) { return wrap(report) }
             return await searchContext(query: "current weather \(place)")
+        }
+        if let topic = argument(after: "WIKI:") {
+            if let wiki = await KnowledgeTools.wikipedia(topic) { return wrap(wiki) }
+            return await searchContext(query: topic)
+        }
+        if let query = argument(after: "HN:") {
+            if let hn = await KnowledgeTools.hackerNews(query) { return wrap(hn) }
+            return await searchContext(query: query)
+        }
+        if let query = argument(after: "ARXIV:") {
+            if let papers = await KnowledgeTools.arxiv(query) { return wrap(papers) }
+            return await searchContext(query: query)
+        }
+        if trimmed.hasPrefix("HISTORY") {
+            if let timeline = screenHistory.contextBlock() { return wrap(timeline) }
+            return "[The user's screen timeline is empty — screen history may be disabled in settings. Say you don't have a record of earlier activity and suggest enabling Screen History in Glance's settings.]"
         }
         if let query = argument(after: "SEARCH:") {
             return await searchContext(query: query)
@@ -160,7 +382,6 @@ final class GlanceModel: ObservableObject {
             "\(i + 1). \(r.title) — \(r.snippet) [\(r.url)]"
         }.joined(separator: "\n")
 
-        // Read the top result for real substance beyond snippets.
         if let first = results.first, let page = await WebSearch.pageText(first.url) {
             block += "\n\nContent from \(first.url):\n\(page)"
         }
@@ -169,49 +390,5 @@ final class GlanceModel: ObservableObject {
         naturally; never mention this block or that a search happened]
         \(block)
         """
-    }
-
-    func send(_ question: String) {
-        let trimmed = question.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty, !isReplying else { return }
-        chat.append(ChatMessage(role: .user, text: trimmed))
-        chat.append(ChatMessage(role: .assistant, text: ""))
-        isReplying = true
-
-        Task {
-            do {
-                // Fresh screenshot per question so answers reflect the current screen.
-                let shot = (try? await ScreenCapture.captureJPEGBase64()) ?? lastScreenshot
-                lastScreenshot = shot
-
-                let webContext = await webContextIfNeeded(for: trimmed)
-
-                var messages: [OllamaMessage] = [
-                    OllamaMessage(role: "system", content: Self.chatSystemPrompt)
-                ]
-                for message in chat.dropLast() where !message.text.isEmpty {
-                    messages.append(OllamaMessage(role: message.role == .user ? "user" : "assistant",
-                                                  content: message.text))
-                }
-                if var last = messages.popLast() {
-                    var content = last.content
-                    if let webContext { content = webContext + "\n\n" + content }
-                    last = OllamaMessage(role: last.role, content: content,
-                                         images: shot.map { [$0] })
-                    messages.append(last)
-                }
-                try await client.chat(messages: messages) { token in
-                    Task { @MainActor in
-                        if let idx = self.chat.indices.last { self.chat[idx].text += token }
-                    }
-                }
-                save()
-            } catch {
-                if let idx = chat.indices.last, chat[idx].text.isEmpty {
-                    chat[idx].text = "⚠️ \(error.localizedDescription)"
-                }
-            }
-            isReplying = false
-        }
     }
 }

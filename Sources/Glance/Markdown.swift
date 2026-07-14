@@ -8,6 +8,7 @@ enum MDBlock: Identifiable, Equatable {
     case numbered(Int, String)
     case flow([FlowEdge])
     case code(String)
+    case actions([MDAction])
 
     var id: String {
         switch self {
@@ -17,6 +18,19 @@ enum MDBlock: Identifiable, Equatable {
         case .numbered(let n, let s): return "n:\(n):\(s)"
         case .flow(let e): return "f:\(e.map(\.id).joined())"
         case .code(let s): return "c:\(s)"
+        case .actions(let a): return "a:\(a.map(\.value).joined())"
+        }
+    }
+}
+
+struct MDAction: Equatable {
+    enum Kind { case open, copy }
+    let kind: Kind
+    let value: String
+    var label: String {
+        switch kind {
+        case .open: return URL(string: value)?.host.map { "Open \($0)" } ?? "Open link"
+        case .copy: return "Copy"
         }
     }
 }
@@ -58,6 +72,19 @@ enum Markdown {
                             return FlowEdge(from: parts[0], to: parts[1])
                         }
                         blocks.append(edges.isEmpty ? .code(codeLines.joined(separator: "\n")) : .flow(edges))
+                    } else if codeLang == "actions" || codeLang == "action" {
+                        let actions = codeLines.compactMap { line -> MDAction? in
+                            let trimmed = line.trimmingCharacters(in: .whitespaces)
+                            if trimmed.uppercased().hasPrefix("OPEN ") {
+                                let url = String(trimmed.dropFirst(5)).trimmingCharacters(in: .whitespaces)
+                                return url.hasPrefix("http") ? MDAction(kind: .open, value: url) : nil
+                            }
+                            if trimmed.uppercased().hasPrefix("COPY ") {
+                                return MDAction(kind: .copy, value: String(trimmed.dropFirst(5)))
+                            }
+                            return nil
+                        }
+                        blocks.append(actions.isEmpty ? .code(codeLines.joined(separator: "\n")) : .actions(actions))
                     } else {
                         blocks.append(.code(codeLines.joined(separator: "\n")))
                     }

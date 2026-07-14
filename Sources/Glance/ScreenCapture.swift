@@ -1,5 +1,6 @@
 import AppKit
 import ScreenCaptureKit
+import Vision
 
 enum CaptureError: LocalizedError {
     case permissionDenied
@@ -16,9 +17,42 @@ enum CaptureError: LocalizedError {
 }
 
 enum ScreenCapture {
+    /// Screenshot + on-device OCR. The recognized text dramatically improves
+    /// the model's accuracy on dense screen text (code, docs, spreadsheets).
+    static func captureWithOCR(maxDimension: CGFloat = 1440) async throws -> (base64: String, text: String?) {
+        let cgImage = try await captureCGImage(maxDimension: maxDimension)
+
+        let rep = NSBitmapImageRep(cgImage: cgImage)
+        guard let data = rep.representation(using: .jpeg, properties: [.compressionFactor: 0.8]) else {
+            throw CaptureError.noDisplay
+        }
+
+        let text = try? ocr(cgImage: cgImage)
+        return (data.base64EncodedString(), text)
+    }
+
+    private static func ocr(cgImage: CGImage) throws -> String? {
+        let request = VNRecognizeTextRequest()
+        request.recognitionLevel = .accurate
+        request.usesLanguageCorrection = false
+        try VNImageRequestHandler(cgImage: cgImage).perform([request])
+        let lines = request.results?.compactMap { $0.topCandidates(1).first?.string } ?? []
+        let joined = lines.joined(separator: "\n")
+        return joined.count > 20 ? String(joined.prefix(4000)) : nil
+    }
+
     /// One-shot screenshot of the main display, excluding Glance's own
     /// windows, downscaled and JPEG-encoded for the model.
     static func captureJPEGBase64(maxDimension: CGFloat = 1440) async throws -> String {
+        let cgImage = try await captureCGImage(maxDimension: maxDimension)
+        let rep = NSBitmapImageRep(cgImage: cgImage)
+        guard let data = rep.representation(using: .jpeg, properties: [.compressionFactor: 0.8]) else {
+            throw CaptureError.noDisplay
+        }
+        return data.base64EncodedString()
+    }
+
+    private static func captureCGImage(maxDimension: CGFloat) async throws -> CGImage {
         let content: SCShareableContent
         do {
             content = try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: true)
@@ -39,12 +73,6 @@ enum ScreenCapture {
         config.height = Int(CGFloat(display.height) * scale)
         config.showsCursor = false
 
-        let cgImage = try await SCScreenshotManager.captureImage(contentFilter: filter, configuration: config)
-
-        let rep = NSBitmapImageRep(cgImage: cgImage)
-        guard let data = rep.representation(using: .jpeg, properties: [.compressionFactor: 0.8]) else {
-            throw CaptureError.noDisplay
-        }
-        return data.base64EncodedString()
+        return try await SCScreenshotManager.captureImage(contentFilter: filter, configuration: config)
     }
 }

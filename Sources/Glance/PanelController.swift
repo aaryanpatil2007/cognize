@@ -93,9 +93,9 @@ final class PanelController {
     }
 
     /// Voice entry point: open the panel and ask the question.
-    func ask(_ question: String) {
+    func ask(_ question: String, spoken: Bool = false) {
         expand()
-        model.send(question)
+        model.send(question, spoken: spoken)
     }
 
     func expand() {

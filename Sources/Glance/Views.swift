@@ -60,6 +60,25 @@ struct SidebarView: View {
         VStack(spacing: 0) {
             header
             Divider().overlay(Theme.border)
+            if model.showThreads {
+                ThreadListView(model: model)
+            } else if model.showSettings {
+                SettingsView(model: model)
+            } else {
+                threadScroll
+                Divider().overlay(Theme.border)
+                ChatInputBar(model: model)
+            }
+        }
+        .background(Color.white)
+        .overlay(
+            Rectangle().fill(Theme.border).frame(width: 1),
+            alignment: model.side == .right ? .leading : .trailing
+        )
+    }
+
+    private var threadScroll: some View {
+        Group {
             ScrollViewReader { proxy in
                 ScrollView {
                     VStack(alignment: .leading, spacing: 12) {
@@ -90,14 +109,7 @@ struct SidebarView: View {
                     proxy.scrollTo("thread-bottom", anchor: .bottom)
                 }
             }
-            Divider().overlay(Theme.border)
-            ChatInputBar(model: model)
         }
-        .background(Color.white)
-        .overlay(
-            Rectangle().fill(Theme.border).frame(width: 1),
-            alignment: model.side == .right ? .leading : .trailing
-        )
     }
 
     private var header: some View {
@@ -123,6 +135,28 @@ struct SidebarView: View {
                     .foregroundStyle(Theme.textSecondary)
             }
             Spacer()
+            Button {
+                model.showThreads.toggle()
+                model.showSettings = false
+            } label: {
+                Image(systemName: "clock.arrow.circlepath")
+                    .font(.system(size: 11.5, weight: .medium))
+                    .foregroundStyle(model.showThreads ? Theme.accent : Theme.textSecondary)
+                    .frame(width: 26, height: 26)
+            }
+            .buttonStyle(HoverButtonStyle())
+            .help("Past conversations")
+            Button {
+                model.showSettings.toggle()
+                model.showThreads = false
+            } label: {
+                Image(systemName: "gearshape")
+                    .font(.system(size: 11.5, weight: .medium))
+                    .foregroundStyle(model.showSettings ? Theme.accent : Theme.textSecondary)
+                    .frame(width: 26, height: 26)
+            }
+            .buttonStyle(HoverButtonStyle())
+            .help("Settings")
             ResetButton { model.reset() }
         }
         .padding(.horizontal, 12)
@@ -296,6 +330,20 @@ struct BlockView: View {
             }
         case .flow(let edges):
             FlowDiagram(edges: edges)
+        case .actions(let actions):
+            HStack(spacing: 8) {
+                ForEach(Array(actions.enumerated()), id: \.offset) { _, action in
+                    NotionButton(title: action.label, primary: action.kind == .open) {
+                        switch action.kind {
+                        case .open:
+                            if let url = URL(string: action.value) { NSWorkspace.shared.open(url) }
+                        case .copy:
+                            NSPasteboard.general.clearContents()
+                            NSPasteboard.general.setString(action.value, forType: .string)
+                        }
+                    }
+                }
+            }
         case .code(let code):
             Text(code)
                 .font(.system(size: 11.5, design: .monospaced))
