@@ -17,7 +17,7 @@ final class PanelController {
     static let expandedWidth: CGFloat = 380
 
     private let panel: NSPanel
-    private let model = GlanceModel()
+    let model = GlanceModel()
 
     private(set) var isExpanded = false
 
@@ -65,6 +65,12 @@ final class PanelController {
 
     func toggle() {
         isExpanded ? collapse() : expand()
+    }
+
+    /// Voice entry point: open the panel and ask the question.
+    func ask(_ question: String) {
+        expand()
+        model.send(question)
     }
 
     func expand() {

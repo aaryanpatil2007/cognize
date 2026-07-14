@@ -116,6 +116,39 @@ final class GlanceModel: ObservableObject {
         }
     }
 
+    /// Decides whether the question needs live web data; if so, searches and
+    /// returns a context block to prepend to the user's message.
+    private func webContextIfNeeded(for question: String) async -> String? {
+        let decisionPrompt = """
+        A user asked: "\(question)"
+        If answering well requires current information from the internet (weather, news, prices, sports, recent events, or facts that would not be visible on a computer screen), reply with exactly:
+        SEARCH: <a short web search query>
+        Otherwise reply with exactly: NO
+        Reply with nothing else.
+        """
+        guard let decision = try? await client.complete(
+            messages: [OllamaMessage(role: "user", content: decisionPrompt)]) else { return nil }
+
+        let trimmed = decision.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let range = trimmed.range(of: "SEARCH:") else { return nil }
+        let query = trimmed[range.upperBound...]
+            .components(separatedBy: "\n")[0]
+            .trimmingCharacters(in: .whitespaces)
+        guard !query.isEmpty else { return nil }
+
+        let results = await WebSearch.search(query)
+        guard !results.isEmpty else { return nil }
+
+        let block = results.enumerated().map { i, r in
+            "\(i + 1). \(r.title) — \(r.snippet) [\(r.url)]"
+        }.joined(separator: "\n")
+        return """
+        [Live web results for "\(query)" — use these to answer accurately; \
+        cite facts from them naturally and never mention this block]
+        \(block)
+        """
+    }
+
     func send(_ question: String) {
         let trimmed = question.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty, !isReplying else { return }
@@ -128,6 +161,9 @@ final class GlanceModel: ObservableObject {
                 // Fresh screenshot per question so answers reflect the current screen.
                 let shot = (try? await ScreenCapture.captureJPEGBase64()) ?? lastScreenshot
                 lastScreenshot = shot
+
+                let webContext = await webContextIfNeeded(for: trimmed)
+
                 var messages: [OllamaMessage] = [
                     OllamaMessage(role: "system", content: Self.chatSystemPrompt)
                 ]
@@ -135,8 +171,11 @@ final class GlanceModel: ObservableObject {
                     messages.append(OllamaMessage(role: message.role == .user ? "user" : "assistant",
                                                   content: message.text))
                 }
-                if let shot, var last = messages.popLast() {
-                    last = OllamaMessage(role: last.role, content: last.content, images: [shot])
+                if var last = messages.popLast() {
+                    var content = last.content
+                    if let webContext { content = webContext + "\n\n" + content }
+                    last = OllamaMessage(role: last.role, content: content,
+                                         images: shot.map { [$0] })
                     messages.append(last)
                 }
                 try await client.chat(messages: messages) { token in

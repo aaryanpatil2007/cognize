@@ -3,12 +3,16 @@ import Carbon.HIToolbox
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
     var panelController: PanelController!
+    private var voiceController: VoiceController?
     private var hotKeyRef: EventHotKeyRef?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         panelController = PanelController()
         panelController.show()
         registerHotKey()
+        voiceController = VoiceController { [weak self] transcript in
+            self?.panelController.ask(transcript)
+        }
     }
 
     // ⌥⌘G toggles the panel

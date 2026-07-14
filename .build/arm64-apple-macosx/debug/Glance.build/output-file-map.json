@@ -44,6 +44,12 @@
     "swiftmodule": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/ScreenCapture~partial.swiftmodule",
     "swift-dependencies": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/ScreenCapture.swiftdeps"
   },
+  "/Users/aaryanpatil/glance/Sources/Glance/SpeechRecognizer.swift": {
+    "dependencies": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/SpeechRecognizer.d",
+    "object": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/SpeechRecognizer.swift.o",
+    "swiftmodule": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/SpeechRecognizer~partial.swiftmodule",
+    "swift-dependencies": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/SpeechRecognizer.swiftdeps"
+  },
   "/Users/aaryanpatil/glance/Sources/Glance/Theme.swift": {
     "dependencies": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/Theme.d",
     "object": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/Theme.swift.o",
@@ -55,6 +61,18 @@
     "object": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/Views.swift.o",
     "swiftmodule": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/Views~partial.swiftmodule",
     "swift-dependencies": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/Views.swiftdeps"
+  },
+  "/Users/aaryanpatil/glance/Sources/Glance/VoiceController.swift": {
+    "dependencies": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/VoiceController.d",
+    "object": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/VoiceController.swift.o",
+    "swiftmodule": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/VoiceController~partial.swiftmodule",
+    "swift-dependencies": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/VoiceController.swiftdeps"
+  },
+  "/Users/aaryanpatil/glance/Sources/Glance/WebSearch.swift": {
+    "dependencies": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/WebSearch.d",
+    "object": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/WebSearch.swift.o",
+    "swiftmodule": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/WebSearch~partial.swiftmodule",
+    "swift-dependencies": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/WebSearch.swiftdeps"
   },
   "/Users/aaryanpatil/glance/Sources/Glance/main.swift": {
     "dependencies": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/main.d",

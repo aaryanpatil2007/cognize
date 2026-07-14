@@ -31,6 +31,13 @@ struct OllamaClient {
         return (try? await URLSession.shared.data(for: request)) != nil
     }
 
+    /// Non-streaming convenience: returns the full completion as a string.
+    func complete(messages: [OllamaMessage]) async throws -> String {
+        var out = ""
+        try await chat(messages: messages) { out += $0 }
+        return out
+    }
+
     /// Streams assistant tokens; calls `onToken` for each chunk.
     func chat(messages: [OllamaMessage], onToken: @escaping (String) -> Void) async throws {
         var request = URLRequest(url: baseURL.appendingPathComponent("api/chat"))

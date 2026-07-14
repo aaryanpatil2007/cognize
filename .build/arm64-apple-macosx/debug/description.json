@@ -52,11 +52,23 @@
         },
         {
           "kind" : "file",
+          "name" : "/Users/aaryanpatil/glance/Sources/Glance/SpeechRecognizer.swift"
+        },
+        {
+          "kind" : "file",
           "name" : "/Users/aaryanpatil/glance/Sources/Glance/Theme.swift"
         },
         {
           "kind" : "file",
           "name" : "/Users/aaryanpatil/glance/Sources/Glance/Views.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/aaryanpatil/glance/Sources/Glance/VoiceController.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/aaryanpatil/glance/Sources/Glance/WebSearch.swift"
         },
         {
           "kind" : "file",
@@ -82,8 +94,11 @@
         "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/OllamaClient.swift.o",
         "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/PanelController.swift.o",
         "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/ScreenCapture.swift.o",
+        "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/SpeechRecognizer.swift.o",
         "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/Theme.swift.o",
         "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/Views.swift.o",
+        "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/VoiceController.swift.o",
+        "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/WebSearch.swift.o",
         "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/main.swift.o"
       ],
       "otherArguments" : [
@@ -154,11 +169,23 @@
         },
         {
           "kind" : "file",
+          "name" : "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/SpeechRecognizer.swift.o"
+        },
+        {
+          "kind" : "file",
           "name" : "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/Theme.swift.o"
         },
         {
           "kind" : "file",
           "name" : "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/Views.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/VoiceController.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/WebSearch.swift.o"
         },
         {
           "kind" : "file",
@@ -178,8 +205,11 @@
         "/Users/aaryanpatil/glance/Sources/Glance/OllamaClient.swift",
         "/Users/aaryanpatil/glance/Sources/Glance/PanelController.swift",
         "/Users/aaryanpatil/glance/Sources/Glance/ScreenCapture.swift",
+        "/Users/aaryanpatil/glance/Sources/Glance/SpeechRecognizer.swift",
         "/Users/aaryanpatil/glance/Sources/Glance/Theme.swift",
         "/Users/aaryanpatil/glance/Sources/Glance/Views.swift",
+        "/Users/aaryanpatil/glance/Sources/Glance/VoiceController.swift",
+        "/Users/aaryanpatil/glance/Sources/Glance/WebSearch.swift",
         "/Users/aaryanpatil/glance/Sources/Glance/main.swift"
       ],
       "tempsPath" : "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build",
@@ -205,8 +235,11 @@
       "/Users/aaryanpatil/glance/Sources/Glance/OllamaClient.swift",
       "/Users/aaryanpatil/glance/Sources/Glance/PanelController.swift",
       "/Users/aaryanpatil/glance/Sources/Glance/ScreenCapture.swift",
+      "/Users/aaryanpatil/glance/Sources/Glance/SpeechRecognizer.swift",
       "/Users/aaryanpatil/glance/Sources/Glance/Theme.swift",
       "/Users/aaryanpatil/glance/Sources/Glance/Views.swift",
+      "/Users/aaryanpatil/glance/Sources/Glance/VoiceController.swift",
+      "/Users/aaryanpatil/glance/Sources/Glance/WebSearch.swift",
       "/Users/aaryanpatil/glance/Sources/Glance/main.swift",
       "-I",
       "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Modules",
@@ -314,11 +347,23 @@
         },
         {
           "kind" : "file",
+          "name" : "/Users/aaryanpatil/glance/Sources/Glance/SpeechRecognizer.swift"
+        },
+        {
+          "kind" : "file",
           "name" : "/Users/aaryanpatil/glance/Sources/Glance/Theme.swift"
         },
         {
           "kind" : "file",
           "name" : "/Users/aaryanpatil/glance/Sources/Glance/Views.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/aaryanpatil/glance/Sources/Glance/VoiceController.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/aaryanpatil/glance/Sources/Glance/WebSearch.swift"
         },
         {
           "kind" : "file",
@@ -364,11 +409,23 @@
         },
         {
           "kind" : "file",
+          "name" : "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/SpeechRecognizer.swift.o"
+        },
+        {
+          "kind" : "file",
           "name" : "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/Theme.swift.o"
         },
         {
           "kind" : "file",
           "name" : "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/Views.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/VoiceController.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/WebSearch.swift.o"
         },
         {
           "kind" : "file",
