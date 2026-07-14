@@ -110,25 +110,15 @@ struct SidebarView: View {
             .buttonStyle(HoverButtonStyle())
             .help("Collapse")
 
-            VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text("Glance")
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(.custom("Snell Roundhand", size: 21).weight(.bold))
                     .foregroundStyle(Theme.textPrimary)
-                Text(model.isAnalyzing ? "Reading your screen…" : "⌥⌘G")
+                Text(model.isAnalyzing ? "reading your screen…" : "⌥⌘G")
                     .font(Theme.mono)
                     .foregroundStyle(Theme.textSecondary)
             }
             Spacer()
-            Button {
-                model.beginAnalysis()
-            } label: {
-                Image(systemName: "arrow.clockwise")
-                    .font(.system(size: 11.5, weight: .medium))
-                    .foregroundStyle(Theme.textSecondary)
-                    .frame(width: 26, height: 26)
-            }
-            .buttonStyle(HoverButtonStyle())
-            .help("Re-analyze the screen")
             ResetButton { model.reset() }
         }
         .padding(.horizontal, 12)
@@ -162,14 +152,14 @@ struct ResetButton: View {
             withAnimation(.easeInOut(duration: 0.45)) { spin += 360 }
             action()
         } label: {
-            Image(systemName: "arrow.counterclockwise")
+            Image(systemName: "trash")
                 .font(.system(size: 11, weight: .medium))
                 .foregroundStyle(Theme.textSecondary)
                 .rotationEffect(.degrees(-spin))
                 .frame(width: 26, height: 26)
         }
         .buttonStyle(HoverButtonStyle())
-        .help("Reset conversation and start fresh")
+        .help("Delete this conversation and start a fresh one")
     }
 }
 
@@ -185,8 +175,8 @@ struct AnalysisView: View {
             if blocks.isEmpty && isLoading {
                 ThinkingCard()
             }
-            ForEach(sections(from: blocks), id: \.id) { section in
-                SectionCard(section: section)
+            ForEach(Array(sections(from: blocks).enumerated()), id: \.element.id) { index, section in
+                SectionCard(section: section, isLede: index == 0 && section.title == nil)
                     .streamIn()
             }
             if !blocks.isEmpty && isLoading {
@@ -231,20 +221,40 @@ struct AnalysisView: View {
 
 struct SectionCard: View {
     let section: AnalysisView.Section
+    var isLede = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 9) {
             if let title = section.title {
-                Text(title)
-                    .font(.system(size: 12.5, weight: .semibold))
-                    .foregroundStyle(Theme.textPrimary)
+                Text(title.uppercased())
+                    .font(.system(size: 10, weight: .semibold))
+                    .tracking(1.3)
+                    .foregroundStyle(Theme.textSecondary)
             }
             ForEach(section.blocks) { block in
-                BlockView(block: block)
+                if isLede, case .paragraph(let text) = block {
+                    // Opening line gets an editorial serif treatment.
+                    Text(Markdown.inline(text))
+                        .font(.system(size: 15, weight: .medium, design: .serif))
+                        .lineSpacing(5)
+                        .foregroundStyle(Theme.textPrimary)
+                        .textSelection(.enabled)
+                } else {
+                    BlockView(block: block)
+                }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .card()
+        .overlay(alignment: .leading) {
+            if !isLede {
+                Capsule()
+                    .fill(Theme.accent.opacity(0.45))
+                    .frame(width: 2.5)
+                    .padding(.vertical, 12)
+                    .offset(x: 0.5)
+            }
+        }
     }
 }
 

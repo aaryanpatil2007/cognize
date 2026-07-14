@@ -1,7 +1,7 @@
 version: "Apple Swift version 6.1.2 (swiftlang-6.1.2.1.2 clang-1700.0.13.5)"
 options: "3e3b6b6dd8c23800c8c3aac1c1e2d856b6c6323ad7564e81f15ef75b9da622f0"
-build_start_time: [1784058577, 415527000]
-build_end_time: [1784058580, 80455000]
+build_start_time: [1784060854, 187298000]
+build_end_time: [1784060856, 965171000]
 inputs:
   "/Users/aaryanpatil/glance/Sources/Glance/AppDelegate.swift": [1784058134, 14679898]
   "/Users/aaryanpatil/glance/Sources/Glance/ChatView.swift": [1784057573, 955279197]
@@ -12,7 +12,7 @@ inputs:
   "/Users/aaryanpatil/glance/Sources/Glance/ScreenCapture.swift": [1784055486, 255408810]
   "/Users/aaryanpatil/glance/Sources/Glance/SpeechRecognizer.swift": [1784058027, 139260570]
   "/Users/aaryanpatil/glance/Sources/Glance/Theme.swift": [1784057468, 632142017]
-  "/Users/aaryanpatil/glance/Sources/Glance/Views.swift": [1784058528, 685901506]
+  "/Users/aaryanpatil/glance/Sources/Glance/Views.swift": [1784060841, 114726956]
   "/Users/aaryanpatil/glance/Sources/Glance/VoiceController.swift": [1784058054, 140581878]
   "/Users/aaryanpatil/glance/Sources/Glance/Weather.swift": [1784058422, 502961108]
   "/Users/aaryanpatil/glance/Sources/Glance/WebSearch.swift": [1784058435, 175507198]
