@@ -17,14 +17,15 @@ struct ChatView: View {
                         }
                         .padding(14)
                     }
-                    .frame(maxHeight: 260)
+                    .frame(maxHeight: 240)
+                    .background(Color.white)
                     .onChange(of: model.chat.last?.text) {
                         if let id = model.chat.last?.id {
                             proxy.scrollTo(id, anchor: .bottom)
                         }
                     }
                 }
-                Divider().overlay(Theme.cardStroke)
+                Divider().overlay(Theme.border)
             }
 
             HStack(spacing: 10) {
@@ -37,20 +38,27 @@ struct ChatView: View {
                     .onSubmit(submit)
                 Button(action: submit) {
                     Image(systemName: "arrow.up")
-                        .font(.system(size: 12, weight: .bold))
+                        .font(.system(size: 11, weight: .bold))
                         .foregroundStyle(.white)
-                        .frame(width: 26, height: 26)
+                        .frame(width: 24, height: 24)
                         .background(Circle().fill(
                             draft.trimmingCharacters(in: .whitespaces).isEmpty || model.isReplying
-                                ? AnyShapeStyle(Color.white.opacity(0.12))
-                                : AnyShapeStyle(Theme.accentGradient)))
+                                ? Theme.border
+                                : Theme.accent))
                 }
                 .buttonStyle(.plain)
                 .disabled(draft.trimmingCharacters(in: .whitespaces).isEmpty || model.isReplying)
             }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 11)
-            .background(Color.white.opacity(0.035))
+            .padding(.horizontal, 10)
+            .padding(.vertical, 8)
+            .background(
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .fill(Color.white)
+                    .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous)
+                        .strokeBorder(focused ? Theme.accent.opacity(0.6) : Theme.border, lineWidth: 1))
+            )
+            .padding(12)
+            .background(Color.white)
         }
     }
 
@@ -82,19 +90,18 @@ struct BubbleView: View {
                 } else {
                     Text(message.text)
                         .font(.system(size: 12.5))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(Theme.textPrimary)
                 }
             }
             .padding(.horizontal, 12)
-            .padding(.vertical, 9)
+            .padding(.vertical, 8)
             .background(
-                RoundedRectangle(cornerRadius: 13, style: .continuous)
-                    .fill(message.role == .user
-                          ? AnyShapeStyle(Theme.accentGradient)
-                          : AnyShapeStyle(Theme.card))
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .fill(message.role == .user ? Theme.accent.opacity(0.10) : Theme.bgSecondary)
                     .overlay(
-                        RoundedRectangle(cornerRadius: 13, style: .continuous)
-                            .strokeBorder(message.role == .user ? .clear : Theme.cardStroke, lineWidth: 1))
+                        RoundedRectangle(cornerRadius: 8, style: .continuous)
+                            .strokeBorder(message.role == .user ? Theme.accent.opacity(0.35) : Theme.border,
+                                          lineWidth: 1))
             )
             if message.role == .assistant { Spacer(minLength: 40) }
         }

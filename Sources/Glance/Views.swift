@@ -6,74 +6,47 @@ struct RootView: View {
     @ObservedObject var model: GlanceModel
 
     var body: some View {
-        HStack(spacing: 0) {
-            CollapsedTab(model: model)
+        Group {
             if model.isExpanded {
                 SidebarView(model: model)
-                    .transition(.move(edge: .trailing))
+            } else {
+                EdgeButton(model: model)
             }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing)
-        .background(PanelBackground())
-        .clipShape(UnevenRoundedRectangle(topLeadingRadius: 18, bottomLeadingRadius: 18))
-        .animation(.easeInOut(duration: 0.28), value: model.isExpanded)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
 
-struct PanelBackground: View {
-    var body: some View {
-        ZStack {
-            VisualEffectView()
-            Theme.bg.opacity(0.82)
-            LinearGradient(colors: [Theme.accent.opacity(0.16), .clear, Theme.accent2.opacity(0.10)],
-                           startPoint: .top, endPoint: .bottom)
-        }
-        .ignoresSafeArea()
-    }
-}
+// MARK: - Collapsed edge button (small, vertically centered)
 
-struct VisualEffectView: NSViewRepresentable {
-    func makeNSView(context: Context) -> NSVisualEffectView {
-        let view = NSVisualEffectView()
-        view.material = .hudWindow
-        view.state = .active
-        view.blendingMode = .behindWindow
-        return view
-    }
-    func updateNSView(_ view: NSVisualEffectView, context: Context) {}
-}
-
-// MARK: - Collapsed edge tab
-
-struct CollapsedTab: View {
+struct EdgeButton: View {
     @ObservedObject var model: GlanceModel
     @State private var hovering = false
 
     var body: some View {
-        VStack(spacing: 10) {
-            Spacer()
-            Image(systemName: model.isExpanded ? "chevron.right" : "chevron.left")
-                .font(.system(size: 11, weight: .bold))
-                .foregroundStyle(Theme.textSecondary)
-            Circle()
-                .fill(Theme.accentGradient)
-                .frame(width: 8, height: 8)
-                .shadow(color: Theme.accent.opacity(0.8), radius: hovering ? 8 : 4)
-            Text("GLANCE")
-                .font(.system(size: 9, weight: .heavy, design: .rounded))
-                .tracking(2.5)
-                .foregroundStyle(Theme.textSecondary)
-                .rotationEffect(.degrees(90))
-                .fixedSize()
-                .frame(height: 64)
-            Spacer()
+        VStack(spacing: 8) {
+            Image(systemName: "chevron.left")
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(hovering ? Theme.textPrimary : Theme.textSecondary)
+            Image(systemName: "sparkle")
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(Theme.accent)
         }
-        .frame(width: PanelController.collapsedWidth)
-        .frame(maxHeight: .infinity)
+        .frame(width: 28, height: 76)
+        .background(
+            UnevenRoundedRectangle(topLeadingRadius: 10, bottomLeadingRadius: 10)
+                .fill(hovering ? Theme.hover : Color.white)
+                .overlay(
+                    UnevenRoundedRectangle(topLeadingRadius: 10, bottomLeadingRadius: 10)
+                        .strokeBorder(Theme.border, lineWidth: 1)
+                )
+                .shadow(color: .black.opacity(0.10), radius: 6, y: 2)
+        )
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing)
         .contentShape(Rectangle())
-        .background(hovering ? Color.white.opacity(0.06) : .clear)
         .onHover { hovering = $0 }
         .onTapGesture { model.onToggle?() }
+        .help("Open Glance (⌥⌘G)")
     }
 }
 
@@ -85,9 +58,9 @@ struct SidebarView: View {
     var body: some View {
         VStack(spacing: 0) {
             header
-            Divider().overlay(Theme.cardStroke)
+            Divider().overlay(Theme.border)
             ScrollView {
-                VStack(alignment: .leading, spacing: 14) {
+                VStack(alignment: .leading, spacing: 12) {
                     if let error = model.errorMessage {
                         ErrorCard(message: error) { model.beginAnalysis() }
                     } else {
@@ -96,25 +69,37 @@ struct SidebarView: View {
                 }
                 .padding(16)
             }
-            Divider().overlay(Theme.cardStroke)
+            .background(Theme.bgSecondary)
+            Divider().overlay(Theme.border)
             ChatView(model: model)
         }
-        .frame(width: PanelController.expandedWidth - PanelController.collapsedWidth)
+        .background(Color.white)
+        .overlay(
+            Rectangle().fill(Theme.border).frame(width: 1),
+            alignment: .leading
+        )
     }
 
     private var header: some View {
-        HStack(spacing: 10) {
-            ZStack {
-                RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    .fill(Theme.accentGradient)
-                    .frame(width: 28, height: 28)
-                Image(systemName: "eye.fill")
-                    .font(.system(size: 13, weight: .bold))
-                    .foregroundStyle(.white)
+        HStack(spacing: 9) {
+            Button {
+                model.onToggle?()
+            } label: {
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(Theme.textSecondary)
+                    .frame(width: 24, height: 24)
+                    .background(RoundedRectangle(cornerRadius: 5).fill(Color.clear))
             }
-            VStack(alignment: .leading, spacing: 1) {
+            .buttonStyle(HoverButtonStyle())
+            .help("Collapse")
+
+            Image(systemName: "sparkle")
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundStyle(Theme.accent)
+            VStack(alignment: .leading, spacing: 0) {
                 Text("Glance")
-                    .font(.system(size: 15, weight: .bold, design: .rounded))
+                    .font(.system(size: 14, weight: .semibold))
                     .foregroundStyle(Theme.textPrimary)
                 Text(model.isAnalyzing ? "Reading your screen…" : "Screen copilot")
                     .font(.system(size: 10.5))
@@ -125,14 +110,28 @@ struct SidebarView: View {
                 model.beginAnalysis()
             } label: {
                 Image(systemName: "arrow.clockwise")
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.system(size: 11.5, weight: .medium))
                     .foregroundStyle(Theme.textSecondary)
+                    .frame(width: 26, height: 26)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(HoverButtonStyle())
             .help("Re-analyze the screen")
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 12)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 10)
+        .background(Color.white)
+    }
+}
+
+struct HoverButtonStyle: ButtonStyle {
+    @State private var hovering = false
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .background(
+                RoundedRectangle(cornerRadius: 5)
+                    .fill(configuration.isPressed ? Theme.border : (hovering ? Theme.hover : .clear))
+            )
+            .onHover { hovering = $0 }
     }
 }
 
@@ -194,29 +193,26 @@ struct AnalysisView: View {
 struct SectionCard: View {
     let section: AnalysisView.Section
 
-    private var icon: String {
+    private var emoji: String {
         switch section.title?.lowercased() ?? "" {
-        case let t where t.contains("glance"): return "sparkles"
-        case let t where t.contains("question"): return "questionmark.circle.fill"
-        case let t where t.contains("context"): return "books.vertical.fill"
-        case let t where t.contains("concept"): return "key.fill"
-        case let t where t.contains("flow"): return "arrow.triangle.branch"
-        case let t where t.contains("suggestion"): return "lightbulb.fill"
-        default: return "text.alignleft"
+        case let t where t.contains("glance"): return "👀"
+        case let t where t.contains("question"): return "❓"
+        case let t where t.contains("context"): return "📚"
+        case let t where t.contains("concept"): return "🔑"
+        case let t where t.contains("flow"): return "🧭"
+        case let t where t.contains("suggestion"): return "💡"
+        default: return "📄"
         }
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 9) {
             if let title = section.title {
                 HStack(spacing: 7) {
-                    Image(systemName: icon)
-                        .font(.system(size: 11, weight: .bold))
-                        .foregroundStyle(Theme.accentGradient)
-                    Text(title.uppercased())
-                        .font(.system(size: 10.5, weight: .heavy, design: .rounded))
-                        .tracking(1.4)
-                        .foregroundStyle(Theme.textSecondary)
+                    Text(emoji).font(.system(size: 13))
+                    Text(title)
+                        .font(.system(size: 12.5, weight: .semibold))
+                        .foregroundStyle(Theme.textPrimary)
                 }
             }
             ForEach(section.blocks) { block in
@@ -235,33 +231,33 @@ struct BlockView: View {
         switch block {
         case .heading(let text):
             Text(Markdown.inline(text))
-                .font(.system(size: 14, weight: .bold))
+                .font(.system(size: 13.5, weight: .semibold))
                 .foregroundStyle(Theme.textPrimary)
         case .paragraph(let text):
             Text(Markdown.inline(text))
                 .font(.system(size: 12.5))
-                .lineSpacing(3.5)
+                .lineSpacing(4)
                 .foregroundStyle(Theme.textPrimary)
                 .textSelection(.enabled)
         case .bullet(let text):
             HStack(alignment: .top, spacing: 8) {
-                Circle().fill(Theme.accentGradient).frame(width: 5, height: 5).padding(.top, 6)
+                Text("•")
+                    .font(.system(size: 12.5, weight: .bold))
+                    .foregroundStyle(Theme.textSecondary)
                 Text(Markdown.inline(text))
                     .font(.system(size: 12.5))
-                    .lineSpacing(3)
+                    .lineSpacing(3.5)
                     .foregroundStyle(Theme.textPrimary)
                     .textSelection(.enabled)
             }
         case .numbered(let number, let text):
             HStack(alignment: .top, spacing: 9) {
-                Text("\(number)")
-                    .font(.system(size: 10.5, weight: .heavy, design: .rounded))
-                    .foregroundStyle(.white)
-                    .frame(width: 18, height: 18)
-                    .background(Circle().fill(Theme.accentGradient))
+                Text("\(number).")
+                    .font(.system(size: 12.5, weight: .semibold))
+                    .foregroundStyle(Theme.textSecondary)
                 Text(Markdown.inline(text))
                     .font(.system(size: 12.5))
-                    .lineSpacing(3)
+                    .lineSpacing(3.5)
                     .foregroundStyle(Theme.textPrimary)
                     .textSelection(.enabled)
             }
@@ -270,10 +266,11 @@ struct BlockView: View {
         case .code(let code):
             Text(code)
                 .font(.system(size: 11.5, design: .monospaced))
-                .foregroundStyle(Theme.accent2)
+                .foregroundStyle(Color(red: 0xEB/255, green: 0x57/255, blue: 0x57/255))
                 .padding(10)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(RoundedRectangle(cornerRadius: 8).fill(Color.black.opacity(0.35)))
+                .background(RoundedRectangle(cornerRadius: 6).fill(Theme.bgSecondary)
+                    .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Theme.border, lineWidth: 1)))
                 .textSelection(.enabled)
         }
     }
@@ -284,7 +281,6 @@ struct BlockView: View {
 struct FlowDiagram: View {
     let edges: [FlowEdge]
 
-    /// Distinct nodes in first-appearance order.
     private var nodes: [String] {
         var seen: [String] = []
         for edge in edges {
@@ -299,34 +295,32 @@ struct FlowDiagram: View {
             ForEach(Array(nodes.enumerated()), id: \.offset) { index, node in
                 HStack(spacing: 10) {
                     Text(node)
-                        .font(.system(size: 11.5, weight: .semibold, design: .rounded))
+                        .font(.system(size: 11.5, weight: .medium))
                         .foregroundStyle(Theme.textPrimary)
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 7)
+                        .padding(.horizontal, 11)
+                        .padding(.vertical, 6)
                         .background(
-                            Capsule()
-                                .fill(Theme.card)
-                                .overlay(Capsule().strokeBorder(
-                                    index == 0 ? AnyShapeStyle(Theme.accentGradient)
-                                               : AnyShapeStyle(Theme.cardStroke),
-                                    lineWidth: 1.2))
+                            RoundedRectangle(cornerRadius: 6, style: .continuous)
+                                .fill(index == 0 ? Theme.accent.opacity(0.08) : Theme.bgSecondary)
+                                .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous)
+                                    .strokeBorder(index == 0 ? Theme.accent.opacity(0.5) : Theme.border,
+                                                  lineWidth: 1))
                         )
                     Spacer()
                 }
                 if index < nodes.count - 1 {
-                    Rectangle()
-                        .fill(Theme.accentGradient)
-                        .frame(width: 2, height: 16)
-                        .padding(.leading, 20)
-                    Image(systemName: "chevron.down")
-                        .font(.system(size: 8, weight: .bold))
-                        .foregroundStyle(Theme.accent2)
-                        .padding(.leading, 15)
-                        .padding(.bottom, 4)
+                    VStack(spacing: 1) {
+                        Rectangle().fill(Theme.border).frame(width: 1.5, height: 12)
+                        Image(systemName: "chevron.down")
+                            .font(.system(size: 7, weight: .bold))
+                            .foregroundStyle(Theme.textSecondary)
+                    }
+                    .padding(.leading, 18)
+                    .padding(.vertical, 2)
                 }
             }
         }
-        .padding(.vertical, 4)
+        .padding(.vertical, 2)
     }
 }
 
@@ -336,21 +330,15 @@ struct ThinkingCard: View {
     @State private var phase = false
 
     var body: some View {
-        VStack(spacing: 12) {
-            ZStack {
-                Circle()
-                    .stroke(Theme.accentGradient, lineWidth: 2.5)
-                    .frame(width: 42, height: 42)
-                    .opacity(phase ? 0.25 : 0.9)
-                    .scaleEffect(phase ? 1.25 : 0.9)
-                Image(systemName: "eye.fill")
-                    .font(.system(size: 15))
-                    .foregroundStyle(Theme.accentGradient)
-            }
-            .animation(.easeInOut(duration: 1.1).repeatForever(autoreverses: true), value: phase)
-            .onAppear { phase = true }
+        VStack(spacing: 10) {
+            Image(systemName: "sparkle")
+                .font(.system(size: 20))
+                .foregroundStyle(Theme.accent)
+                .opacity(phase ? 0.35 : 1)
+                .animation(.easeInOut(duration: 0.9).repeatForever(autoreverses: true), value: phase)
+                .onAppear { phase = true }
             Text("Analyzing your screen")
-                .font(.system(size: 13, weight: .semibold, design: .rounded))
+                .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(Theme.textPrimary)
             Text("Reading content, detecting questions,\nand gathering context…")
                 .font(.system(size: 11))
@@ -358,7 +346,7 @@ struct ThinkingCard: View {
                 .foregroundStyle(Theme.textSecondary)
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 28)
+        .padding(.vertical, 26)
         .card()
     }
 }
@@ -371,37 +359,60 @@ struct ErrorCard: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 7) {
                 Image(systemName: "exclamationmark.triangle.fill")
-                    .foregroundStyle(.orange)
+                    .font(.system(size: 12))
+                    .foregroundStyle(Color(red: 0xCB/255, green: 0x91/255, blue: 0x2F/255))
                 Text("Something needs attention")
-                    .font(.system(size: 12.5, weight: .bold))
+                    .font(.system(size: 12.5, weight: .semibold))
                     .foregroundStyle(Theme.textPrimary)
             }
             Text(message)
                 .font(.system(size: 12))
-                .lineSpacing(3)
+                .lineSpacing(3.5)
                 .foregroundStyle(Theme.textSecondary)
-            HStack {
-                Button("Try again", action: retry)
-                    .buttonStyle(.borderedProminent)
-                    .tint(Theme.accent)
+            HStack(spacing: 8) {
+                NotionButton(title: "Try again", primary: true, action: retry)
                 if message.contains("Ollama") {
-                    Button("Start Ollama") {
+                    NotionButton(title: "Start Ollama", primary: false) {
                         let task = Process()
                         task.launchPath = "/bin/zsh"
                         task.arguments = ["-lc", "brew services start ollama || (nohup ollama serve >/dev/null 2>&1 &)"]
                         try? task.run()
                     }
-                    .buttonStyle(.bordered)
                 }
                 if message.contains("Screen Recording") {
-                    Button("Open Settings") {
+                    NotionButton(title: "Open Settings", primary: false) {
                         NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture")!)
                     }
-                    .buttonStyle(.bordered)
                 }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .card()
+    }
+}
+
+struct NotionButton: View {
+    let title: String
+    let primary: Bool
+    let action: () -> Void
+    @State private var hovering = false
+
+    var body: some View {
+        Button(action: action) {
+            Text(title)
+                .font(.system(size: 12, weight: .medium))
+                .foregroundStyle(primary ? .white : Theme.textPrimary)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 6)
+                .background(
+                    RoundedRectangle(cornerRadius: 6, style: .continuous)
+                        .fill(primary ? (hovering ? Theme.accentDeep : Theme.accent)
+                                      : (hovering ? Theme.hover : Color.white))
+                        .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous)
+                            .strokeBorder(primary ? .clear : Theme.border, lineWidth: 1))
+                )
+        }
+        .buttonStyle(.plain)
+        .onHover { hovering = $0 }
     }
 }
