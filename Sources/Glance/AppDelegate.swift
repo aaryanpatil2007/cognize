@@ -4,12 +4,15 @@ import Carbon.HIToolbox
 final class AppDelegate: NSObject, NSApplicationDelegate {
     var panelController: PanelController!
     private var voiceController: VoiceController?
+    private var spotlight: SpotlightController!
     private var hotKeyRef: EventHotKeyRef?
     private var selectionHotKeyRef: EventHotKeyRef?
+    private var spotlightHotKeyRef: EventHotKeyRef?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         panelController = PanelController()
         panelController.show()
+        spotlight = SpotlightController()
         registerHotKey()
         voiceController = VoiceController { [weak self] transcript in
             self?.panelController.ask(transcript, spoken: true)
@@ -57,6 +60,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             DispatchQueue.main.async {
                 if id == 1 { delegate.panelController.toggle() }
                 if id == 2 { delegate.askAboutSelection() }
+                if id == 3 { delegate.spotlight.toggle() }
             }
             return noErr
         }, 1, &eventType, Unmanaged.passUnretained(self).toOpaque(), nil)
@@ -68,5 +72,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let selectionID = EventHotKeyID(signature: OSType(0x474C4E43), id: 2)
         RegisterEventHotKey(UInt32(kVK_ANSI_S), UInt32(optionKey | cmdKey),
                             selectionID, GetApplicationEventTarget(), 0, &selectionHotKeyRef)
+
+        // ⌥Space: quick-ask spotlight.
+        let spotlightID = EventHotKeyID(signature: OSType(0x474C4E43), id: 3)
+        RegisterEventHotKey(UInt32(kVK_Space), UInt32(optionKey),
+                            spotlightID, GetApplicationEventTarget(), 0, &spotlightHotKeyRef)
     }
 }

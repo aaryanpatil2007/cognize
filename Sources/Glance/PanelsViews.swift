@@ -4,19 +4,37 @@ import SwiftUI
 
 struct ThreadListView: View {
     @ObservedObject var model: GlanceModel
+    @State private var query = ""
+
+    private var results: [GlanceThread] { model.searchThreads(query) }
 
     var body: some View {
         VStack(spacing: 0) {
+            HStack(spacing: 7) {
+                Image(systemName: "magnifyingglass")
+                    .font(.system(size: 11))
+                    .foregroundStyle(Theme.textSecondary)
+                TextField("Search conversations…", text: $query)
+                    .textFieldStyle(.plain)
+                    .font(Theme.body)
+                    .foregroundStyle(Theme.textPrimary)
+            }
+            .padding(.horizontal, 10)
+            .padding(.vertical, 8)
+            .background(RoundedRectangle(cornerRadius: 7).fill(Theme.bgSecondary)
+                .overlay(RoundedRectangle(cornerRadius: 7).strokeBorder(Theme.border, lineWidth: Theme.hairline)))
+            .padding(12)
+
             ScrollView {
                 VStack(spacing: 6) {
-                    if model.threads.isEmpty {
-                        Text("No conversations yet")
+                    if results.isEmpty {
+                        Text(model.threads.isEmpty ? "No conversations yet" : "No matches")
                             .font(Theme.body)
                             .italic()
                             .foregroundStyle(Theme.textSecondary)
-                            .padding(.top, 40)
+                            .padding(.top, 30)
                     }
-                    ForEach(model.threads.sorted { $0.created > $1.created }) { thread in
+                    ForEach(results) { thread in
                         ThreadRow(thread: thread,
                                   isCurrent: thread.id == model.currentThreadID,
                                   select: { model.switchTo(threadID: thread.id) },

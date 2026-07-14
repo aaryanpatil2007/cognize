@@ -35,6 +35,7 @@ final class GlanceModel: ObservableObject {
     @Published var errorMessage: String?
     @Published var chat: [ChatMessage] = []
     @Published var isReplying = false
+    @Published var followUps: [String] = []
     @Published var threads: [GlanceThread] = []
     @Published var currentThreadID: UUID?
     @Published var showThreads = false
@@ -133,6 +134,7 @@ final class GlanceModel: ObservableObject {
         if let id = currentThreadID { threads.removeAll { $0.id == id } }
         currentThreadID = nil
         chat = []
+        followUps = []
         analysis = ""
         errorMessage = nil
         isReplying = false
@@ -146,12 +148,51 @@ final class GlanceModel: ObservableObject {
         analysisTask?.cancel()
         currentThreadID = nil
         chat = []
+        followUps = []
         analysis = ""
         errorMessage = nil
         isReplying = false
         showThreads = false
         save()
         beginAnalysis()
+    }
+
+    /// Context-based follow-ups: only when the topic genuinely invites going
+    /// deeper. One-and-done facts get none.
+    private func generateFollowUps(question: String, answer: String) {
+        Task {
+            let prompt = """
+            A user asked: "\(question)"
+            You answered: "\(answer.prefix(600))"
+
+            Decide if this topic naturally invites deeper exploration. If it is a simple one-and-done fact (a number, a date, a definition, a yes/no, a conversion, current weather), reply with exactly: NONE
+            Otherwise reply with 2-3 short natural follow-up questions the user might ask next, one per line, no numbering, no quotes. Each under 8 words.
+            """
+            guard let raw = try? await client.complete(
+                messages: [OllamaMessage(role: "user", content: prompt)]) else { return }
+            let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+            if trimmed.uppercased().contains("NONE") { return }
+            let items = trimmed.components(separatedBy: "\n")
+                .map { $0.trimmingCharacters(in: CharacterSet(charactersIn: " -•\"'0123456789.")) }
+                .filter { $0.count > 4 && $0.count < 70 }
+                .prefix(3)
+            guard !items.isEmpty else { return }
+            // Only surface if this is still the latest exchange.
+            if chat.last?.text == answer {
+                followUps = Array(items)
+            }
+        }
+    }
+
+    /// Search across all threads (titles + message text).
+    func searchThreads(_ query: String) -> [GlanceThread] {
+        let q = query.lowercased().trimmingCharacters(in: .whitespaces)
+        guard !q.isEmpty else { return threads.sorted { $0.created > $1.created } }
+        return threads.filter { thread in
+            thread.title.lowercased().contains(q)
+            || thread.analysis.lowercased().contains(q)
+            || thread.chat.contains { $0.text.lowercased().contains(q) }
+        }.sorted { $0.created > $1.created }
     }
 
     private func generateTitle(for threadID: UUID) {
@@ -245,6 +286,7 @@ final class GlanceModel: ObservableObject {
         chat.append(ChatMessage(role: .user, text: trimmed))
         chat.append(ChatMessage(role: .assistant, text: ""))
         isReplying = true
+        followUps = []
 
         Task {
             do {
@@ -282,16 +324,20 @@ final class GlanceModel: ObservableObject {
                                          images: lastScreenshot.map { [$0] })
                     messages.append(last)
                 }
+                let speakAloud = spoken || settings.spokenReplies
+                if speakAloud { Speaker.shared.beginStream() }
                 try await client.chat(messages: messages) { token in
                     Task { @MainActor in
                         if let idx = self.chat.indices.last { self.chat[idx].text += token }
+                        if speakAloud { Speaker.shared.feed(token) }
                     }
                 }
+                if speakAloud { Speaker.shared.endStream() }
                 save()
 
                 let reply = chat.last?.text ?? ""
-                if spoken || settings.spokenReplies { Speaker.shared.speak(reply) }
                 if chat.count == 2 { generateTitle(for: currentThreadID ?? UUID()) }
+                generateFollowUps(question: trimmed, answer: reply)
 
                 // Consolidate long-term memory in the background.
                 if settings.memoryEnabled {
@@ -328,6 +374,8 @@ final class GlanceModel: ObservableObject {
         WIKI: <topic>  — established encyclopedic knowledge (people, places, concepts, history, science)
         HN: <query>  — tech/startup community discussion
         ARXIV: <query>  — academic papers or research
+        DICT: <single word>  — definition of a word
+        CURRENCY: <amount> <FROM> <TO>  — currency conversion, e.g. "100 USD EUR"
         HISTORY  — they are asking what THEY were doing/reading/working on earlier today
         SEARCH: <short query>  — other live or recent info (news, prices, sports, current events)
         NO  — about their screen, this conversation, or things you confidently know
@@ -355,6 +403,18 @@ final class GlanceModel: ObservableObject {
         if let topic = argument(after: "WIKI:") {
             if let wiki = await KnowledgeTools.wikipedia(topic) { return wrap(wiki) }
             return await searchContext(query: topic)
+        }
+        if let word = argument(after: "DICT:") {
+            if let def = await KnowledgeTools.dictionary(word) { return wrap(def) }
+            return await searchContext(query: "definition of \(word)")
+        }
+        if let spec = argument(after: "CURRENCY:") {
+            let parts = spec.uppercased().components(separatedBy: .whitespaces).filter { !$0.isEmpty }
+            if parts.count >= 3, let amount = Double(parts[0]),
+               let result = await KnowledgeTools.currency(amount: amount, from: parts[1], to: parts[2]) {
+                return wrap(result)
+            }
+            return await searchContext(query: spec + " conversion")
         }
         if let query = argument(after: "HN:") {
             if let hn = await KnowledgeTools.hackerNews(query) { return wrap(hn) }

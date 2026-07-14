@@ -84,6 +84,10 @@
         },
         {
           "kind" : "file",
+          "name" : "/Users/aaryanpatil/glance/Sources/Glance/Spotlight.swift"
+        },
+        {
+          "kind" : "file",
           "name" : "/Users/aaryanpatil/glance/Sources/Glance/Theme.swift"
         },
         {
@@ -134,6 +138,7 @@
         "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/ScreenHistory.swift.o",
         "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/Speaker.swift.o",
         "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/SpeechRecognizer.swift.o",
+        "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/Spotlight.swift.o",
         "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/Theme.swift.o",
         "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/Views.swift.o",
         "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/VoiceController.swift.o",
@@ -236,6 +241,10 @@
         },
         {
           "kind" : "file",
+          "name" : "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/Spotlight.swift.o"
+        },
+        {
+          "kind" : "file",
           "name" : "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/Theme.swift.o"
         },
         {
@@ -280,6 +289,7 @@
         "/Users/aaryanpatil/glance/Sources/Glance/ScreenHistory.swift",
         "/Users/aaryanpatil/glance/Sources/Glance/Speaker.swift",
         "/Users/aaryanpatil/glance/Sources/Glance/SpeechRecognizer.swift",
+        "/Users/aaryanpatil/glance/Sources/Glance/Spotlight.swift",
         "/Users/aaryanpatil/glance/Sources/Glance/Theme.swift",
         "/Users/aaryanpatil/glance/Sources/Glance/Views.swift",
         "/Users/aaryanpatil/glance/Sources/Glance/VoiceController.swift",
@@ -320,6 +330,7 @@
       "/Users/aaryanpatil/glance/Sources/Glance/ScreenHistory.swift",
       "/Users/aaryanpatil/glance/Sources/Glance/Speaker.swift",
       "/Users/aaryanpatil/glance/Sources/Glance/SpeechRecognizer.swift",
+      "/Users/aaryanpatil/glance/Sources/Glance/Spotlight.swift",
       "/Users/aaryanpatil/glance/Sources/Glance/Theme.swift",
       "/Users/aaryanpatil/glance/Sources/Glance/Views.swift",
       "/Users/aaryanpatil/glance/Sources/Glance/VoiceController.swift",
@@ -445,6 +456,10 @@
         },
         {
           "kind" : "file",
+          "name" : "/Users/aaryanpatil/glance/Sources/Glance/Spotlight.swift"
+        },
+        {
+          "kind" : "file",
           "name" : "/Users/aaryanpatil/glance/Sources/Glance/Theme.swift"
         },
         {
@@ -536,6 +551,10 @@
         {
           "kind" : "file",
           "name" : "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/SpeechRecognizer.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/release/Glance.build/Spotlight.swift.o"
         },
         {
           "kind" : "file",

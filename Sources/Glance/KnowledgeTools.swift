@@ -85,6 +85,46 @@ enum KnowledgeTools {
         }
     }
 
+    // MARK: Dictionary (dictionaryapi.dev — free, keyless)
+
+    static func dictionary(_ word: String) async -> String? {
+        let term = word.trimmingCharacters(in: .whitespaces)
+            .addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? word
+        let url = URL(string: "https://api.dictionaryapi.dev/api/v2/entries/en/\(term)")!
+        struct Entry: Codable {
+            struct Meaning: Codable {
+                struct Def: Codable { let definition: String }
+                let partOfSpeech: String
+                let definitions: [Def]
+            }
+            let word: String
+            let phonetic: String?
+            let meanings: [Meaning]
+        }
+        guard let (data, _) = try? await URLSession.shared.data(from: url),
+              let entries = try? JSONDecoder().decode([Entry].self, from: data),
+              let entry = entries.first else { return nil }
+        let senses = entry.meanings.prefix(3).map { meaning -> String in
+            let def = meaning.definitions.first?.definition ?? ""
+            return "(\(meaning.partOfSpeech)) \(def)"
+        }.joined(separator: "; ")
+        let phonetic = entry.phonetic.map { " \($0)" } ?? ""
+        return "Dictionary — \(entry.word)\(phonetic): \(senses)"
+    }
+
+    // MARK: Currency conversion (open.er-api.com — free, keyless)
+
+    static func currency(amount: Double, from: String, to: String) async -> String? {
+        let base = from.uppercased(), target = to.uppercased()
+        let url = URL(string: "https://open.er-api.com/v6/latest/\(base)")!
+        struct Response: Codable { let rates: [String: Double]? }
+        guard let (data, _) = try? await URLSession.shared.data(from: url),
+              let response = try? JSONDecoder().decode(Response.self, from: data),
+              let rate = response.rates?[target] else { return nil }
+        let converted = amount * rate
+        return "Currency: \(String(format: "%g", amount)) \(base) = \(String(format: "%.2f", converted)) \(target) (rate \(String(format: "%.4f", rate)))."
+    }
+
     // MARK: Local calculator
 
     /// Evaluates pure arithmetic locally — small models flub math.

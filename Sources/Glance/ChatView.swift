@@ -43,6 +43,23 @@ struct ChatInputBar: View {
     @FocusState private var focused: Bool
 
     var body: some View {
+        VStack(spacing: 0) {
+            if !model.followUps.isEmpty && !model.isReplying {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 6) {
+                        ForEach(model.followUps, id: \.self) { chip in
+                            FollowUpChip(text: chip) { model.send(chip) }
+                        }
+                    }
+                    .padding(.horizontal, 12)
+                    .padding(.top, 8)
+                }
+            }
+            inputRow
+        }
+    }
+
+    private var inputRow: some View {
         HStack(spacing: 10) {
             TextField("Ask about anything on screen…", text: $draft, axis: .vertical)
                 .textFieldStyle(.plain)
@@ -91,5 +108,29 @@ struct ChatInputBar: View {
         let text = draft
         draft = ""
         model.send(text)
+    }
+}
+
+struct FollowUpChip: View {
+    let text: String
+    let action: () -> Void
+    @State private var hovering = false
+
+    var body: some View {
+        Button(action: action) {
+            Text(text)
+                .font(.system(size: 11.5))
+                .foregroundStyle(Theme.accent)
+                .lineLimit(1)
+                .padding(.horizontal, 11)
+                .padding(.vertical, 6)
+                .background(
+                    Capsule()
+                        .fill(hovering ? Theme.accent.opacity(0.12) : Theme.accent.opacity(0.06))
+                        .overlay(Capsule().strokeBorder(Theme.accent.opacity(0.3), lineWidth: Theme.hairline))
+                )
+        }
+        .buttonStyle(PressScaleStyle())
+        .onHover { hovering = $0 }
     }
 }

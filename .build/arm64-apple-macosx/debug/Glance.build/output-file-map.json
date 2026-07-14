@@ -92,6 +92,12 @@
     "swiftmodule": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/SpeechRecognizer~partial.swiftmodule",
     "swift-dependencies": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/SpeechRecognizer.swiftdeps"
   },
+  "/Users/aaryanpatil/glance/Sources/Glance/Spotlight.swift": {
+    "dependencies": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/Spotlight.d",
+    "object": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/Spotlight.swift.o",
+    "swiftmodule": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/Spotlight~partial.swiftmodule",
+    "swift-dependencies": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/Spotlight.swiftdeps"
+  },
   "/Users/aaryanpatil/glance/Sources/Glance/Theme.swift": {
     "dependencies": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/Theme.d",
     "object": "/Users/aaryanpatil/glance/.build/arm64-apple-macosx/debug/Glance.build/Theme.swift.o",
