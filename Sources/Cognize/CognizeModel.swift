@@ -274,23 +274,6 @@ final class CognizeModel: ObservableObject {
         }
     }
 
-    /// Cheap lexical gate: only spend a model call on tool routing when the
-    /// question shows a signal of needing live/external data. Simple
-    /// screen/knowledge questions skip straight to the model.
-    private func mightNeedExternalTools(_ q: String) -> Bool {
-        let lower = q.lowercased()
-        let signals = [
-            "weather", "temperature", "forecast", "rain", "snow", "humid", "wind",
-            "price", "cost", "stock", "worth", "how much", "exchange", "convert", "currency",
-            "news", "latest", "recent", "today", "tonight", "currently", "current ", "right now",
-            "score", "who won", "election", "define", "definition", "meaning of", "synonym",
-            "population", "capital of", "when did", "when is", "when was", "what year",
-            "how old", "release date", " vs ", "versus", "arxiv", "paper", "hacker news",
-            "earlier", "was i", "this morning", "did i", "what did i"
-        ]
-        return signals.contains { lower.contains($0) }
-    }
-
     /// Search over the in-memory index (title + preview snippet) — no need
     /// to load thread bodies from disk.
     func searchThreads(_ query: String) -> [ThreadMeta] {
@@ -487,10 +470,9 @@ final class CognizeModel: ObservableObject {
             return "[\(math)]"
         }
 
-        // Skip the routing model call entirely for questions with no signal of
-        // needing live/external data — they go straight to the model.
-        guard mightNeedExternalTools(question) else { return nil }
-
+        // Always route: a lexical gate misses too many real cases (e.g. "what
+        // happened between Spain and France?"), so let the model decide every
+        // time. It answers NO for screen/known questions, costing one cheap call.
         let decisionPrompt = """
         A user asked: "\(question)"
         Pick exactly ONE reply, nothing else:
@@ -501,8 +483,9 @@ final class CognizeModel: ObservableObject {
         DICT: <single word>  — definition of a word
         CURRENCY: <amount> <FROM> <TO>  — currency conversion, e.g. "100 USD EUR"
         HISTORY  — they are asking what THEY were doing/reading/working on earlier today
-        SEARCH: <short query>  — other live or recent info (news, prices, sports, current events)
-        NO  — about their screen, this conversation, or things you confidently know
+        SEARCH: <short query>  — anything that happened in the real world (sports games/scores, news, events between people/countries/teams, prices, releases), OR any factual question you are not fully certain you can answer correctly. When in doubt, prefer SEARCH.
+        NO  — only if it is about their screen, this conversation, or a fact you are highly confident about
+        Note: a question like "what happened between X and Y" is almost always a real-world event → SEARCH.
         """
         guard let decision = try? await client.complete(
             messages: [OllamaMessage(role: "user", content: decisionPrompt)]) else { return nil }
