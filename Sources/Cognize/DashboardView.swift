@@ -50,7 +50,7 @@ struct DashboardView: View {
     private var sidebar: some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 8) {
-                LogoMark(size: 26, tint: nil)
+                LogoMark(size: 26)
                 Text("Cognize")
                     .font(.custom("Snell Roundhand", size: 22).weight(.bold))
                     .foregroundStyle(Theme.textPrimary)
