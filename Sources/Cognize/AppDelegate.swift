@@ -10,12 +10,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var spotlight: SpotlightController!
     private var hotKeys: HotKeyManager?
     private var dashboard: NSWindow?
-    private var statusItem: NSStatusItem?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        // Menu-bar background utility (like Wispr Flow): no Dock icon, the
-        // panel + spotlight are the app; settings open on demand.
-        NSApp.setActivationPolicy(.accessory)
+        // A real Dock app you can quit normally (⌘Q / app menu / Dock), while
+        // the panel + spotlight remain the primary UI. The dashboard opens on
+        // demand (Dock click or app menu) — never on spotlight/panel use.
+        NSApp.setActivationPolicy(.regular)
+        setupMainMenu()
         ScreenCapture.requestAccess()
 
         panelController = PanelController()
@@ -33,37 +34,40 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
 
         applyLaunchAtLogin(AppSettings.shared.launchAtLogin)
-        setupStatusItem()
     }
 
-    // MARK: Menu bar
-
-    private func setupStatusItem() {
-        let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-        if let button = item.button, let logo = LogoMark.image {
-            let icon = NSImage(size: NSSize(width: 18, height: 18))
-            icon.lockFocus()
-            logo.draw(in: NSRect(x: 0, y: 0, width: 18, height: 18))
-            icon.unlockFocus()
-            icon.isTemplate = true   // adapts to menu-bar light/dark
-            button.image = icon
-        } else {
-            item.button?.title = "Cognize"
-        }
-
-        let menu = NSMenu()
-        menu.addItem(withTitle: "Open Cognize (\(AppSettings.shared.togglePanel.display))",
-                     action: #selector(togglePanelAction), keyEquivalent: "").target = self
-        menu.addItem(withTitle: "Settings…", action: #selector(openDashboard), keyEquivalent: ",").target = self
-        menu.addItem(.separator())
-        menu.addItem(withTitle: "Quit Cognize", action: #selector(quitApp), keyEquivalent: "q").target = self
-        item.menu = menu
-        statusItem = item
-    }
-
-    @objc private func togglePanelAction() { panelController.toggle() }
     @objc private func openDashboard() { showDashboard() }
-    @objc private func quitApp() { NSApp.terminate(nil) }
+
+    // MARK: Main menu (app menu + edit menu)
+
+    private func setupMainMenu() {
+        let mainMenu = NSMenu()
+
+        // App menu — its title becomes the app name automatically.
+        let appItem = NSMenuItem()
+        mainMenu.addItem(appItem)
+        let appMenu = NSMenu()
+        appMenu.addItem(withTitle: "Settings…", action: #selector(openDashboard), keyEquivalent: ",").target = self
+        appMenu.addItem(.separator())
+        appMenu.addItem(withTitle: "Hide Cognize", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
+        appMenu.addItem(withTitle: "Quit Cognize", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        appItem.submenu = appMenu
+
+        // Edit menu — enables Cut/Copy/Paste/Select-All in text fields.
+        let editItem = NSMenuItem()
+        mainMenu.addItem(editItem)
+        let editMenu = NSMenu(title: "Edit")
+        editMenu.addItem(withTitle: "Undo", action: Selector(("undo:")), keyEquivalent: "z")
+        editMenu.addItem(withTitle: "Redo", action: Selector(("redo:")), keyEquivalent: "Z")
+        editMenu.addItem(.separator())
+        editMenu.addItem(withTitle: "Cut", action: #selector(NSText.cut(_:)), keyEquivalent: "x")
+        editMenu.addItem(withTitle: "Copy", action: #selector(NSText.copy(_:)), keyEquivalent: "c")
+        editMenu.addItem(withTitle: "Paste", action: #selector(NSText.paste(_:)), keyEquivalent: "v")
+        editMenu.addItem(withTitle: "Select All", action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
+        editItem.submenu = editMenu
+
+        NSApp.mainMenu = mainMenu
+    }
 
     private func fire(_ id: UInt32) {
         switch id {
