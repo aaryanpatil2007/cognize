@@ -67,6 +67,45 @@ struct OpenAIClient {
     }
 }
 
+/// Human-facing metadata for the local model catalog, so the dashboard can
+/// recommend and explain each option without the user knowing any of this.
+struct LocalModelInfo: Identifiable {
+    let id: String          // Ollama tag
+    let name: String
+    let blurb: String
+    let minRAMGB: Int
+
+    static let catalog: [LocalModelInfo] = [
+        .init(id: "minicpm-v", name: "MiniCPM-V",
+              blurb: "Lightweight and quick. Reads text surprisingly well for its size — the safe pick on 8–16GB Macs.",
+              minRAMGB: 8),
+        .init(id: "qwen2.5vl:7b", name: "Qwen2.5-VL 7B",
+              blurb: "The best all-rounder for screens on a typical Mac. Fast, and reads dense UI text reliably.",
+              minRAMGB: 12),
+        .init(id: "llama3.2-vision:11b", name: "Llama 3.2 Vision 11B",
+              blurb: "A solid generalist, but the weakest here at dense screen text. Only if you want a comparison.",
+              minRAMGB: 16),
+        .init(id: "gemma3:27b", name: "Gemma 3 27B",
+              blurb: "Google's open model. Excellent reasoning, but a step below Qwen at pulling exact text off busy screens.",
+              minRAMGB: 32),
+        .init(id: "qwen2.5vl:32b", name: "Qwen2.5-VL 32B",
+              blurb: "The most accurate local option by far. Big jump in reasoning and thoroughness — needs a lot of RAM.",
+              minRAMGB: 32),
+    ]
+
+    /// Total physical RAM in GB.
+    static var systemRAMGB: Int { Int(ProcessInfo.processInfo.physicalMemory / 1_073_741_824) }
+
+    /// The best model that comfortably fits this Mac's RAM.
+    static var recommendedID: String {
+        let ram = systemRAMGB
+        if ram >= 32 { return "qwen2.5vl:32b" }
+        if ram >= 12 { return "qwen2.5vl:7b" }
+        return "minicpm-v"
+    }
+    var fitsThisMac: Bool { minRAMGB <= LocalModelInfo.systemRAMGB }
+}
+
 /// Provider-agnostic wrapper. The rest of the app calls `chat`/`complete`/
 /// `isRunning` without caring which backend is configured.
 enum LLMProvider: String, CaseIterable, Codable {

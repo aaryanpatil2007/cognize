@@ -9,6 +9,7 @@ struct DashboardView: View {
     var requestScreen: () -> Void = {}
 
     @ObservedObject private var settings = AppSettings.shared
+    @StateObject private var models = OllamaModels()
     @State private var section: Section = .shortcuts
     @State private var memoryCount = 0
 
@@ -222,23 +223,81 @@ struct DashboardView: View {
     }
 
     @ViewBuilder private var modelRow: some View {
-        HStack {
-            Text("Model").font(Theme.body).foregroundStyle(Theme.textPrimary)
-            Spacer()
-            let binding: Binding<String> = {
-                switch settings.provider {
-                case .local: return settings.$ollamaModel
-                case .anthropic: return settings.$anthropicModel
-                case .openai: return settings.$openaiModel
+        if settings.provider == .local {
+            localModelPicker
+        } else {
+            HStack {
+                Text("Model").font(Theme.body).foregroundStyle(Theme.textPrimary)
+                Spacer()
+                let binding = settings.provider == .anthropic ? settings.$anthropicModel : settings.$openaiModel
+                Picker("", selection: binding) {
+                    ForEach(settings.provider.models, id: \.self) { Text($0).tag($0) }
+                    if !settings.provider.models.contains(binding.wrappedValue) {
+                        Text(binding.wrappedValue).tag(binding.wrappedValue)
+                    }
+                }.labelsHidden().frame(width: 240)
+            }
+        }
+    }
+
+    /// Local models as recommendation cards — RAM-aware, with plain-language
+    /// guidance and one-tap download.
+    private var localModelPicker: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Pick a model — we'll download it for you. Your Mac has \(LocalModelInfo.systemRAMGB)GB of memory.")
+                .font(.system(size: 11)).foregroundStyle(Theme.textSecondary)
+            ForEach(LocalModelInfo.catalog) { info in
+                localCard(info)
+            }
+        }
+        .task { await models.refresh() }
+    }
+
+    private func localCard(_ info: LocalModelInfo) -> some View {
+        let selected = settings.ollamaModel == info.id
+        let recommended = info.id == LocalModelInfo.recommendedID
+        let installed = models.isInstalled(info.id)
+        let downloading = models.pulling == info.id
+        return VStack(alignment: .leading, spacing: 5) {
+            HStack(spacing: 6) {
+                Text(info.name).font(Theme.heading(15)).foregroundStyle(Theme.ink)
+                if recommended {
+                    Text("BEST FOR YOUR MAC").font(.system(size: 8, weight: .bold))
+                        .foregroundStyle(.white).padding(.horizontal, 6).padding(.vertical, 2)
+                        .background(Capsule().fill(Theme.success))
                 }
-            }()
-            Picker("", selection: binding) {
-                ForEach(settings.provider.models, id: \.self) { Text($0).tag($0) }
-                // Allow a custom value the presets don't include.
-                if !settings.provider.models.contains(binding.wrappedValue) {
-                    Text(binding.wrappedValue).tag(binding.wrappedValue)
+                if !info.fitsThisMac {
+                    Text("NEEDS \(info.minRAMGB)GB").font(.system(size: 8, weight: .bold))
+                        .foregroundStyle(Theme.textSecondary).padding(.horizontal, 6).padding(.vertical, 2)
+                        .background(Capsule().stroke(Theme.textSecondary.opacity(0.5)))
                 }
-            }.labelsHidden().frame(width: 240)
+                Spacer()
+                if downloading {
+                    Text("\(Int(models.progress * 100))%").font(Theme.mono).foregroundStyle(Theme.accent)
+                } else if installed {
+                    Image(systemName: "checkmark.circle.fill").font(.system(size: 12)).foregroundStyle(Theme.success)
+                } else {
+                    Image(systemName: "arrow.down.circle").font(.system(size: 12)).foregroundStyle(Theme.textSecondary)
+                }
+            }
+            Text(info.blurb).font(.system(size: 11)).foregroundStyle(Theme.textSecondary).lineSpacing(1.5)
+            if downloading {
+                ProgressView(value: models.progress).tint(Theme.accent)
+                Text(models.statusText).font(.system(size: 9.5)).foregroundStyle(Theme.textSecondary)
+            }
+        }
+        .padding(11)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(wobblyShape(.small)
+            .fill(selected ? Theme.accent.opacity(0.10) : Color.white)
+            .overlay(wobblyShape(.small).strokeBorder(selected ? Theme.accent : Theme.border,
+                                                      lineWidth: selected ? 2.5 : 1.5)))
+        .contentShape(Rectangle())
+        .onTapGesture {
+            settings.ollamaModel = info.id
+            if !installed && models.pulling == nil {
+                Task { await models.pull(info.id) }
+            }
         }
     }
 
@@ -258,7 +317,7 @@ struct DashboardView: View {
     private var providerHint: String {
         switch settings.provider {
         case .local:
-            return "Runs 100% on your Mac — private and free. Bigger models (qwen2.5vl:32b, gemma3:27b) are far more accurate but need 32GB+ RAM. Pull them with `ollama pull <model>`."
+            return "Runs 100% on your Mac — private and free. Cognize downloads the model you pick automatically."
         case .anthropic:
             return "Frontier accuracy and fast streaming. Sonnet 5 is the best speed/quality balance; Haiku is fastest; Opus/Fable are most capable. Your key and screen are sent to Anthropic. Get a key at console.anthropic.com."
         case .openai:
