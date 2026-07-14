@@ -64,10 +64,13 @@ struct SpotlightView: View {
     let onClose: () -> Void
     let onContinue: () -> Void
     @State private var draft = ""
+    @State private var askedThisSession = false
     @FocusState private var focused: Bool
 
+    /// Only show an answer for a question asked in THIS spotlight session, so
+    /// reopening the spotlight starts blank (the thread still keeps history).
     private var latestAnswer: String? {
-        guard let last = model.chat.last, last.role == .assistant else { return nil }
+        guard askedThisSession, let last = model.chat.last, last.role == .assistant else { return nil }
         return last.text
     }
 
@@ -115,7 +118,7 @@ struct SpotlightView: View {
                 HStack {
                     if !model.followUps.isEmpty && !model.isReplying {
                         ForEach(model.followUps.prefix(2), id: \.self) { chip in
-                            FollowUpChip(text: chip) { model.send(chip) }
+                            FollowUpChip(text: chip) { askedThisSession = true; model.send(chip) }
                         }
                     }
                     Spacer()
@@ -147,8 +150,10 @@ struct SpotlightView: View {
     }
 
     private func submit() {
-        let text = draft
+        let text = draft.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else { return }
         draft = ""
+        askedThisSession = true
         model.send(text)
     }
 }

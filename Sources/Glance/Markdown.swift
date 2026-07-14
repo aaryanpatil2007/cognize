@@ -111,7 +111,8 @@ enum Markdown {
             // a one-line $$ ... $$ is emitted directly.
             if line == "$$" {
                 if inMath {
-                    blocks.append(.math(mathLines.joined(separator: " ")))
+                    let latex = mathLines.joined(separator: " ").trimmingCharacters(in: .whitespaces)
+                    if !latex.isEmpty { blocks.append(.math(latex)) }
                     mathLines = []
                     inMath = false
                 } else {
@@ -123,8 +124,8 @@ enum Markdown {
             if inMath { mathLines.append(line); continue }
             if line.hasPrefix("$$"), line.hasSuffix("$$"), line.count > 4 {
                 flushParagraph()
-                blocks.append(.math(String(line.dropFirst(2).dropLast(2))
-                    .trimmingCharacters(in: .whitespaces)))
+                let latex = String(line.dropFirst(2).dropLast(2)).trimmingCharacters(in: .whitespaces)
+                if !latex.isEmpty { blocks.append(.math(latex)) }
                 continue
             }
 
@@ -145,7 +146,10 @@ enum Markdown {
             }
         }
         if inCode { blocks.append(.code(codeLines.joined(separator: "\n"))) }
-        if inMath, !mathLines.isEmpty { blocks.append(.math(mathLines.joined(separator: " "))) }
+        if inMath {
+            let latex = mathLines.joined(separator: " ").trimmingCharacters(in: .whitespaces)
+            if !latex.isEmpty { blocks.append(.math(latex)) }
+        }
         flushParagraph()
         return blocks
     }
