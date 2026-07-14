@@ -2,17 +2,28 @@ import AppKit
 import SwiftUI
 
 /// A floating, centered quick-ask input (⌥Space). Type a question, press
-/// Enter, and the answer streams inline right there — no full panel needed.
+/// Enter, and the answer streams inline. Questions go through the SHARED
+/// GlanceModel, so every spotlight exchange is saved into the current
+/// thread — open the full panel and the conversation is right there.
 @MainActor
 final class SpotlightController {
     private var panel: NSPanel?
-    private let model = SpotlightModel()
+    private let model: GlanceModel
+    private let openPanel: () -> Void
 
-    func toggle() {
-        if panel != nil { close() } else { open() }
+    init(model: GlanceModel, openPanel: @escaping () -> Void) {
+        self.model = model
+        self.openPanel = openPanel
     }
 
-    private func open() {
+    var isOpen: Bool { panel != nil }
+
+    func toggle() {
+        isOpen ? close() : open()
+    }
+
+    func open() {
+        guard panel == nil else { return }
         let size = NSSize(width: 620, height: 88)
         let screen = (NSScreen.main ?? NSScreen.screens[0]).visibleFrame
         let frame = NSRect(x: screen.midX - size.width / 2,
@@ -26,86 +37,39 @@ final class SpotlightController {
         panel.backgroundColor = .clear
         panel.hasShadow = true
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
-        panel.contentView = NSHostingView(rootView: SpotlightView(model: model, onClose: { [weak self] in self?.close() }))
+        panel.contentView = NSHostingView(rootView: SpotlightView(
+            model: model,
+            onClose: { [weak self] in self?.close() },
+            onContinue: { [weak self] in self?.continueInPanel() }))
         panel.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
         self.panel = panel
-        model.reset()
     }
 
-    private func close() {
-        model.cancel()
+    func close() {
         panel?.orderOut(nil)
         panel = nil
     }
-}
 
-@MainActor
-final class SpotlightModel: ObservableObject {
-    @Published var answer = ""
-    @Published var isAnswering = false
-    private var task: Task<Void, Never>?
-    private var client: OllamaClient { OllamaClient(model: AppSettings.shared.ollamaModel) }
-    private let memory = MemoryStore()
-
-    func reset() {
-        task?.cancel()
-        answer = ""
-        isAnswering = false
-    }
-
-    func cancel() {
-        task?.cancel()
-    }
-
-    func ask(_ question: String) {
-        let trimmed = question.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return }
-        task?.cancel()
-        answer = ""
-        isAnswering = true
-
-        task = Task {
-            defer { isAnswering = false }
-            guard await client.isRunning() else {
-                answer = "Ollama isn't running."
-                return
-            }
-            // Local math shortcut.
-            if let math = KnowledgeTools.calculate(trimmed),
-               let value = math.range(of: "= ").map({ String(math[$0.upperBound...]) }) {
-                answer = value.replacingOccurrences(of: ". State this result confidently.", with: "")
-                return
-            }
-
-            let shot = try? await ScreenCapture.captureWithOCR()
-            var content = trimmed
-            if AppSettings.shared.memoryEnabled, let mem = memory.contextBlock(for: trimmed) {
-                content = mem + "\n\n" + content
-            }
-            if let ocr = shot?.text {
-                content = "[Text on screen:\n\(ocr)]\n\n" + content
-            }
-            let messages = [
-                OllamaMessage(role: "system", content: GlanceModel.chatSystemPrompt),
-                OllamaMessage(role: "user", content: content, images: shot.map { [$0.base64] })
-            ]
-            do {
-                try await client.chat(messages: messages) { token in
-                    Task { @MainActor in self.answer += token }
-                }
-            } catch {
-                if answer.isEmpty { answer = "⚠️ \(error.localizedDescription)" }
-            }
-        }
+    /// Smoothly hand off to the full panel — the thread already holds the
+    /// exchange, so expanding just reveals it.
+    private func continueInPanel() {
+        close()
+        openPanel()
     }
 }
 
 struct SpotlightView: View {
-    @ObservedObject var model: SpotlightModel
+    @ObservedObject var model: GlanceModel
     let onClose: () -> Void
+    let onContinue: () -> Void
     @State private var draft = ""
     @FocusState private var focused: Bool
+
+    private var latestAnswer: String? {
+        guard let last = model.chat.last, last.role == .assistant else { return nil }
+        return last.text
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -118,26 +82,55 @@ struct SpotlightView: View {
                     .font(.system(size: 18, weight: .regular))
                     .foregroundStyle(Theme.textPrimary)
                     .focused($focused)
-                    .onSubmit { model.ask(draft) }
-                if model.isAnswering {
+                    .onSubmit(submit)
+                if model.isReplying {
                     ProgressView().controlSize(.small)
                 }
+                Button(action: onClose) {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 12, weight: .medium))
+                        .foregroundStyle(Theme.textSecondary)
+                        .frame(width: 24, height: 24)
+                }
+                .buttonStyle(HoverButtonStyle())
+                .help("Close (Esc)")
             }
-            .padding(.horizontal, 18)
+            .padding(.horizontal, 16)
             .frame(height: 56)
 
-            if !model.answer.isEmpty {
+            if let answer = latestAnswer, !answer.isEmpty {
                 Divider().overlay(Theme.border)
                 ScrollView {
                     VStack(alignment: .leading, spacing: 8) {
-                        ForEach(Markdown.parse(model.answer)) { block in
+                        ForEach(Markdown.parse(answer)) { block in
                             BlockView(block: block)
                         }
                     }
                     .padding(16)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .frame(maxHeight: 320)
+                .frame(maxHeight: 300)
+
+                Divider().overlay(Theme.border)
+                HStack {
+                    if !model.followUps.isEmpty && !model.isReplying {
+                        ForEach(model.followUps.prefix(2), id: \.self) { chip in
+                            FollowUpChip(text: chip) { model.send(chip) }
+                        }
+                    }
+                    Spacer()
+                    Button(action: onContinue) {
+                        HStack(spacing: 5) {
+                            Text("Continue in Glance")
+                            Image(systemName: "arrow.up.right")
+                        }
+                        .font(.system(size: 11.5, weight: .medium))
+                        .foregroundStyle(Theme.accent)
+                    }
+                    .buttonStyle(PressScaleStyle())
+                }
+                .padding(.horizontal, 14)
+                .padding(.vertical, 9)
             }
         }
         .background(
@@ -151,5 +144,11 @@ struct SpotlightView: View {
         .fixedSize(horizontal: false, vertical: true)
         .onAppear { DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { focused = true } }
         .onExitCommand(perform: onClose)
+    }
+
+    private func submit() {
+        let text = draft
+        draft = ""
+        model.send(text)
     }
 }

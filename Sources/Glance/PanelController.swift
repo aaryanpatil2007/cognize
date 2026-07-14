@@ -98,10 +98,13 @@ final class PanelController {
         model.send(question, spoken: spoken)
     }
 
+    var onExpand: (() -> Void)?
+
     func expand() {
         guard !isExpanded else { return }
         isExpanded = true
         model.isExpanded = true
+        onExpand?()
         setFrame(expandedFrame(), animated: true)
         panel.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)

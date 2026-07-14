@@ -12,7 +12,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         panelController = PanelController()
         panelController.show()
-        spotlight = SpotlightController()
+        spotlight = SpotlightController(
+            model: panelController.model,
+            openPanel: { [weak self] in self?.panelController.expand() })
+        // Opening the full panel dismisses the spotlight (content already lives
+        // in the shared thread, so it just carries over).
+        panelController.onExpand = { [weak self] in self?.spotlight.close() }
         registerHotKey()
         voiceController = VoiceController { [weak self] transcript in
             self?.panelController.ask(transcript, spoken: true)
