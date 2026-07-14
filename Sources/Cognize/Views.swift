@@ -75,6 +75,9 @@ struct SidebarView: View {
             Rectangle().fill(Theme.border).frame(width: 1),
             alignment: model.side == .right ? .leading : .trailing
         )
+        .overlay(alignment: model.side == .right ? .leading : .trailing) {
+            ResizeHandle(model: model)
+        }
     }
 
     private var threadScroll: some View {
@@ -138,13 +141,14 @@ struct SidebarView: View {
             Button {
                 model.onCycleSize?()
             } label: {
-                Image(systemName: model.sizeMode.icon)
+                Image(systemName: model.isFullWidth ? "arrow.down.right.and.arrow.up.left"
+                                                    : "arrow.up.left.and.arrow.down.right")
                     .font(.system(size: 11.5, weight: .medium))
-                    .foregroundStyle(model.sizeMode == .full ? Theme.accent : Theme.textSecondary)
+                    .foregroundStyle(model.isFullWidth ? Theme.accent : Theme.textSecondary)
                     .frame(width: 26, height: 26)
             }
             .buttonStyle(HoverButtonStyle())
-            .help("Resize (Normal / Large / Full)")
+            .help("Resize (or drag the inner edge)")
             Button {
                 model.showThreads.toggle()
                 model.showSettings = false
@@ -172,6 +176,43 @@ struct SidebarView: View {
         .padding(.horizontal, 12)
         .padding(.vertical, 10)
         .background(Color.white)
+    }
+}
+
+/// A thin draggable strip on the panel's inner edge for free resizing.
+struct ResizeHandle: View {
+    @ObservedObject var model: CognizeModel
+    @State private var hovering = false
+    @State private var dragging = false
+
+    var body: some View {
+        Rectangle()
+            .fill(Color.clear)
+            .frame(width: 9)
+            .contentShape(Rectangle())
+            .overlay(alignment: .center) {
+                // Subtle grip that appears on hover/drag.
+                RoundedRectangle(cornerRadius: 1)
+                    .fill(Theme.textSecondary.opacity(hovering || dragging ? 0.35 : 0))
+                    .frame(width: 3, height: 34)
+            }
+            .onHover { inside in
+                hovering = inside
+                if inside { NSCursor.resizeLeftRight.set() }
+                else if !dragging { NSCursor.arrow.set() }
+            }
+            .gesture(
+                DragGesture(minimumDistance: 1)
+                    .onChanged { value in
+                        if !dragging { dragging = true; model.onResizeBegin?() }
+                        NSCursor.resizeLeftRight.set()
+                        model.onResize?(value.translation.width)
+                    }
+                    .onEnded { _ in
+                        dragging = false
+                        if !hovering { NSCursor.arrow.set() }
+                    }
+            )
     }
 }
 

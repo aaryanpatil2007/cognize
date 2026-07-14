@@ -15,34 +15,11 @@ final class KeyablePanel: NSPanel {
 /// on either screen edge, draggable anywhere along it. Expanded: a
 /// full-height sidebar on that edge. Dragging either state across the
 /// screen re-docks it to the nearest edge; position persists.
-enum PanelSize: String, CaseIterable {
-    case normal, large, full
-
-    /// Target width for a given available screen width (full = the whole width).
-    func width(for screenWidth: CGFloat) -> CGFloat {
-        switch self {
-        case .normal: return 400
-        case .large: return 640
-        case .full: return screenWidth
-        }
-    }
-    var next: PanelSize {
-        let all = PanelSize.allCases
-        return all[(all.firstIndex(of: self)! + 1) % all.count]
-    }
-    var icon: String {
-        switch self {
-        case .normal: return "arrow.up.left.and.arrow.down.right"
-        case .large: return "arrow.up.left.and.arrow.down.right"
-        case .full: return "arrow.down.right.and.arrow.up.left"
-        }
-    }
-}
-
 @MainActor
 final class PanelController {
     static let buttonWidth: CGFloat = 26
     static let buttonHeight: CGFloat = 60
+    static let minWidth: CGFloat = 320
 
     private let panel: NSPanel
     let model = CognizeModel()
@@ -51,9 +28,10 @@ final class PanelController {
     private var side: PanelSide {
         didSet { UserDefaults.standard.set(side.rawValue, forKey: "panelSide") }
     }
-    private var sizeMode: PanelSize {
-        didSet { UserDefaults.standard.set(sizeMode.rawValue, forKey: "panelSize") }
+    private var panelWidth: CGFloat {
+        didSet { UserDefaults.standard.set(Double(panelWidth), forKey: "panelWidth") }
     }
+    private var resizeStartWidth: CGFloat = 0
     private var buttonY: CGFloat {
         didSet { UserDefaults.standard.set(Double(buttonY), forKey: "panelButtonY") }
     }
@@ -67,7 +45,8 @@ final class PanelController {
     init() {
         let defaults = UserDefaults.standard
         side = PanelSide(rawValue: defaults.string(forKey: "panelSide") ?? "") ?? .right
-        sizeMode = PanelSize(rawValue: defaults.string(forKey: "panelSize") ?? "") ?? .normal
+        let savedWidth = defaults.double(forKey: "panelWidth")
+        panelWidth = savedWidth > 0 ? savedWidth : 400
         let savedY = defaults.double(forKey: "panelButtonY")
         buttonY = savedY != 0 ? savedY : Self.screenFrame.midY - Self.buttonHeight / 2
 
@@ -86,7 +65,9 @@ final class PanelController {
 
         model.onToggle = { [weak self] in self?.toggle() }
         model.onCycleSize = { [weak self] in self?.cycleSize() }
-        model.sizeMode = sizeMode
+        model.onResizeBegin = { [weak self] in self?.beginResize() }
+        model.onResize = { [weak self] t in self?.resize(translation: t) }
+        model.isFullWidth = panelWidth >= Self.screenFrame.width - 4
         model.side = side
 
         let host = NSHostingView(rootView: RootView(model: model))
@@ -109,16 +90,34 @@ final class PanelController {
 
     private func expandedFrame() -> NSRect {
         let vis = Self.screenFrame
-        let width = min(sizeMode.width(for: vis.width), vis.width)
+        let width = min(max(panelWidth, Self.minWidth), vis.width)
         let x = side == .right ? vis.maxX - width : vis.minX
         return NSRect(x: x, y: vis.minY, width: width, height: vis.height)
     }
 
-    /// Cycle Normal → Large → Full and re-frame if open.
+    private func applyWidth(_ w: CGFloat, animated: Bool) {
+        let vis = Self.screenFrame
+        panelWidth = min(max(w, Self.minWidth), vis.width)
+        model.isFullWidth = panelWidth >= vis.width - 4
+        if isExpanded { setFrame(expandedFrame(), animated: animated) }
+    }
+
+    /// Button: jump to the next preset width (400 → 640 → full → back).
     func cycleSize() {
-        sizeMode = sizeMode.next
-        model.sizeMode = sizeMode
-        if isExpanded { setFrame(expandedFrame(), animated: true) }
+        let full = Self.screenFrame.width
+        let presets: [CGFloat] = [400, 640, full]
+        let next = presets.first { $0 > panelWidth + 8 } ?? presets[0]
+        applyWidth(next, animated: true)
+    }
+
+    // MARK: Manual drag-resize of the inner edge
+
+    func beginResize() { resizeStartWidth = panelWidth }
+
+    func resize(translation: CGFloat) {
+        // Dragging toward the screen centre widens the panel.
+        let delta = side == .right ? -translation : translation
+        applyWidth(resizeStartWidth + delta, animated: false)
     }
 
     func show() {
