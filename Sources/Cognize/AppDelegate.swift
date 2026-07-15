@@ -26,6 +26,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             model: panelController.model,
             openPanel: { [weak self] in self?.panelController.expand() })
         panelController.onExpand = { [weak self] in self?.spotlight.close() }
+        // Detach: pop the current thread out of the panel into the floating canvas.
+        panelController.model.onDetach = { [weak self] in
+            self?.panelController.collapse()
+            self?.spotlight.open(detached: true)
+        }
 
         hotKeys = HotKeyManager { [weak self] id in self?.fire(id) }
         AppSettings.shared.onHotkeysChanged = { [weak self] in self?.hotKeys?.reregister() }

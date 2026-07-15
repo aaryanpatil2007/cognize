@@ -22,12 +22,13 @@ final class SpotlightController {
         isOpen ? close() : open()
     }
 
-    func open() {
+    func open(detached: Bool = false) {
         guard panel == nil else { return }
-        let size = NSSize(width: 620, height: 88)
+        // Detaching an existing thread opens a taller reading canvas.
+        let size = NSSize(width: 620, height: detached ? 480 : 88)
         let screen = (NSScreen.main ?? NSScreen.screens[0]).visibleFrame
         let frame = NSRect(x: screen.midX - size.width / 2,
-                           y: screen.midY + 120,
+                           y: screen.midY + (detached ? 20 : 120),
                            width: size.width, height: size.height)
         let panel = KeyablePanel(contentRect: frame,
                                  styleMask: [.borderless, .nonactivatingPanel, .fullSizeContentView],
@@ -40,6 +41,7 @@ final class SpotlightController {
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
         panel.contentView = NSHostingView(rootView: SpotlightView(
             model: model,
+            detached: detached,
             onClose: { [weak self] in self?.close() },
             onContinue: { [weak self] in self?.continueInPanel() },
             onResizeBegin: { [weak self] in self?.beginResize() },
@@ -93,6 +95,7 @@ final class SpotlightController {
 
 struct SpotlightView: View {
     @ObservedObject var model: CognizeModel
+    var detached = false
     let onClose: () -> Void
     let onContinue: () -> Void
     var onResizeBegin: () -> Void = {}
@@ -105,11 +108,11 @@ struct SpotlightView: View {
     @State private var resizing = false
     @FocusState private var focused: Bool
 
-    /// Only show an answer for a question asked in THIS spotlight session, so
-    /// reopening the spotlight starts blank (the thread still keeps history).
-    private var latestAnswer: String? {
-        guard askedThisSession, let last = model.chat.last, last.role == .assistant else { return nil }
-        return last.text
+    /// Show the running conversation once this session has asked something —
+    /// or immediately when detached from the panel (it carries the thread).
+    private var showConversation: Bool { detached || askedThisSession }
+    private var hasContent: Bool {
+        model.chat.contains { !$0.text.isEmpty } || (detached && !model.analysis.isEmpty)
     }
 
     var body: some View {
@@ -117,7 +120,7 @@ struct SpotlightView: View {
             HStack(spacing: 12) {
                 LogoMark(size: 24)
                     .handCard(fill: Theme.postit, shadow: 3, radii: .small, padding: 6)
-                TextField("ask me anything…", text: $draft)
+                TextField(detached ? "continue the conversation…" : "ask me anything…", text: $draft)
                     .textFieldStyle(.plain)
                     .font(Theme.hand(22))
                     .foregroundStyle(Theme.ink)
@@ -138,18 +141,25 @@ struct SpotlightView: View {
             .padding(.horizontal, 18)
             .frame(height: 62)
 
-            if let answer = latestAnswer, !answer.isEmpty {
+            if showConversation && hasContent {
                 dashedDivider
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 10) {
-                        ForEach(Markdown.parse(answer)) { block in
-                            BlockView(block: block)
+                ScrollViewReader { proxy in
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 12) {
+                            if detached && !model.analysis.isEmpty {
+                                AnalysisView(markdown: model.analysis, isLoading: model.isAnalyzing)
+                            }
+                            ForEach(model.chat) { message in
+                                ThreadMessageView(message: message)
+                            }
+                            Color.clear.frame(height: 1).id("spot-bottom")
                         }
+                        .padding(16)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     }
-                    .padding(18)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .frame(maxHeight: .infinity)   // fills the resizable panel
+                    .onChange(of: model.chat.last?.text) { proxy.scrollTo("spot-bottom", anchor: .bottom) }
                 }
-                .frame(maxHeight: .infinity)   // fills the resizable panel
 
                 dashedDivider
                 HStack {
@@ -177,12 +187,17 @@ struct SpotlightView: View {
         .background(PaperBackground().clipShape(wobblyShape(.card)))
         .overlay(wobblyShape(.card).strokeBorder(Theme.line, lineWidth: 1.2))
         .overlay(alignment: .bottomTrailing) {
-            if latestAnswer != nil { resizeGrip }
+            if showConversation && hasContent { resizeGrip }
         }
         .shadow(color: Color.black.opacity(0.12), radius: 20, x: 0, y: 8)
         .padding(10)
-        .onChange(of: latestAnswer != nil) { hasAnswer in
-            if hasAnswer && !grewOnce { grewOnce = true; onFirstAnswer() }
+        .onAppear {
+            if detached { askedThisSession = true; startedSession = true }
+        }
+        .onChange(of: model.chat.count) { _ in
+            if !detached && showConversation && hasContent && !grewOnce {
+                grewOnce = true; onFirstAnswer()
+            }
         }
         .onAppear { DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { focused = true } }
         .onExitCommand(perform: onClose)

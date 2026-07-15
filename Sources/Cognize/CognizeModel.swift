@@ -56,6 +56,7 @@ final class CognizeModel: ObservableObject {
     @Published var sizeMode: PanelSize = .normal
     var onToggle: (() -> Void)?
     var onCycleSize: (() -> Void)?
+    var onDetach: (() -> Void)?
 
     let memory = MemoryStore()
     let screenHistory = ScreenHistory()

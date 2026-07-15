@@ -118,34 +118,41 @@ struct SidebarView: View {
             .buttonStyle(HoverButtonStyle())
             .help("Collapse")
 
-            LogoMark(size: 20)
-                .handCard(fill: Theme.postit, shadow: 3, radii: .small, padding: 5)
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text("Cognize")
-                    .font(Theme.heading(24))
-                    .foregroundStyle(Theme.ink)
-                Text(model.isAnalyzing ? "reading your screen…" : "⌥⌘G")
-                    .font(Theme.hand(13))
-                    .foregroundStyle(Theme.textSecondary)
-            }
-            Spacer()
+            LogoMark(size: 18)
+                .handCard(fill: Theme.postit, shadow: 3, radii: .small, padding: 4)
+            Text("Cognize")
+                .font(Theme.heading(19))
+                .foregroundStyle(Theme.ink)
+                .lineLimit(1)
+                .fixedSize()
+            Spacer(minLength: 4)
             Button {
                 model.newThread()
             } label: {
                 Image(systemName: "square.and.pencil")
                     .font(.system(size: 12, weight: .medium))
                     .foregroundStyle(Theme.ink)
-                    .frame(width: 26, height: 26)
+                    .frame(width: 24, height: 24)
             }
             .buttonStyle(HoverButtonStyle())
             .help("New conversation")
+            Button {
+                model.onDetach?()
+            } label: {
+                Image(systemName: "pip.enter")
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundStyle(Theme.ink)
+                    .frame(width: 24, height: 24)
+            }
+            .buttonStyle(HoverButtonStyle())
+            .help("Detach into a floating window")
             Button {
                 model.onCycleSize?()
             } label: {
                 Image(systemName: model.sizeMode.icon)
                     .font(.system(size: 12, weight: .medium))
                     .foregroundStyle(model.sizeMode == .full ? Theme.accent : Theme.ink)
-                    .frame(width: 26, height: 26)
+                    .frame(width: 24, height: 24)
             }
             .buttonStyle(HoverButtonStyle())
             .help("Resize (Normal / Large / Full)")
@@ -156,7 +163,7 @@ struct SidebarView: View {
                 Image(systemName: "clock.arrow.circlepath")
                     .font(.system(size: 12, weight: .medium))
                     .foregroundStyle(model.showThreads ? Theme.accent : Theme.ink)
-                    .frame(width: 26, height: 26)
+                    .frame(width: 24, height: 24)
             }
             .buttonStyle(HoverButtonStyle())
             .help("Past conversations")
@@ -167,7 +174,7 @@ struct SidebarView: View {
                 Image(systemName: "gearshape")
                     .font(.system(size: 12, weight: .medium))
                     .foregroundStyle(model.showSettings ? Theme.accent : Theme.ink)
-                    .frame(width: 26, height: 26)
+                    .frame(width: 24, height: 24)
             }
             .buttonStyle(HoverButtonStyle())
             .help("Settings")
@@ -209,7 +216,7 @@ struct ResetButton: View {
             Image(systemName: "trash")
                 .font(.system(size: 12, weight: .medium))
                 .foregroundStyle(Theme.ink)
-                .frame(width: 26, height: 26)
+                .frame(width: 24, height: 24)
         }
         .buttonStyle(HoverButtonStyle())
         .help("Delete this conversation and start a fresh one")
