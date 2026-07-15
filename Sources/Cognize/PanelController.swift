@@ -11,6 +11,13 @@ final class KeyablePanel: NSPanel {
     override var canBecomeKey: Bool { true }
 }
 
+/// Hosting view that accepts the very first click even when its window isn't
+/// key — so tapping the collapsed edge tab opens on a single click instead of
+/// requiring a focus click first.
+final class FirstMouseHostingView<Content: View>: NSHostingView<Content> {
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+}
+
 /// Owns the edge-docked NSPanel. Collapsed: a small floating arrow button
 /// on either screen edge, draggable anywhere along it. Expanded: a
 /// full-height sidebar on that edge. Dragging either state across the
@@ -89,7 +96,7 @@ final class PanelController {
         model.sizeMode = sizeMode
         model.side = side
 
-        let host = NSHostingView(rootView: RootView(model: model))
+        let host = FirstMouseHostingView(rootView: RootView(model: model))
         host.autoresizingMask = [.width, .height]
         panel.contentView = host
         setFrame(collapsedFrame(), animated: false)
