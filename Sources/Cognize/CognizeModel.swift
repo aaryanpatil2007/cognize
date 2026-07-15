@@ -5,6 +5,9 @@ struct ChatMessage: Identifiable, Equatable, Codable {
     var id = UUID()
     let role: Role
     var text: String
+    /// Text that was on screen when this turn was asked. Replayed with the
+    /// turn so scrolling accumulates screen context instead of losing it.
+    var screen: String? = nil
 }
 
 struct CognizeThread: Codable, Identifiable {
@@ -410,6 +413,11 @@ final class CognizeModel: ObservableObject {
                     lastScreenshot = capture.base64
                     lastOCR = capture.text
                 }
+                // Attach this turn's screen text to the user message so it's
+                // retained when the user scrolls and asks about something else.
+                if let ocr = lastOCR, let userIdx = chat.indices.dropLast().last {
+                    chat[userIdx].screen = ocr
+                }
 
                 var contextBlocks: [String] = []
                 if settings.memoryEnabled,
@@ -418,9 +426,6 @@ final class CognizeModel: ObservableObject {
                 }
                 let ambient = ContextInfo.current(includeClipboard: settings.includeClipboard)
                 if !ambient.isEmpty { contextBlocks.append("[\(ambient)]") }
-                if let ocr = lastOCR {
-                    contextBlocks.append("[Text visible on the screen, via perfect reading:\n\(ocr)]")
-                }
                 if let tool = await toolContext(for: trimmed, history: Array(chat.dropLast())) {
                     contextBlocks.append(tool)
                 }
@@ -438,9 +443,18 @@ final class CognizeModel: ObservableObject {
                 ]
                 let history = chat.dropLast().filter { !$0.text.isEmpty }
                 let replayStart = min(summarizedCount, max(0, history.count - 1))
+                var lastScreen = ""   // avoid repeating identical screen text turn-to-turn
                 for message in history[replayStart...] {
-                    messages.append(OllamaMessage(role: message.role == .user ? "user" : "assistant",
-                                                  content: message.text))
+                    if message.role == .user {
+                        var content = message.text
+                        if let screen = message.screen, !screen.isEmpty, screen != lastScreen {
+                            content = "[Text on your screen at this point:\n\(screen)]\n\n" + message.text
+                            lastScreen = screen
+                        }
+                        messages.append(OllamaMessage(role: "user", content: content))
+                    } else {
+                        messages.append(OllamaMessage(role: "assistant", content: message.text))
+                    }
                 }
                 if var last = messages.popLast() {
                     let content = (contextBlocks + [last.content]).joined(separator: "\n\n")
