@@ -210,6 +210,14 @@ final class CognizeModel: ObservableObject {
         beginAnalysis()
     }
 
+    /// Start a fresh empty thread WITHOUT auto-analyzing the screen. Used by
+    /// the spotlight so each new session begins its own conversation.
+    func newBlankThread() {
+        save()
+        analysisTask?.cancel()
+        clearLive()
+    }
+
     private func clearLive() {
         currentThreadID = nil
         chat = []; followUps = []; analysis = ""
@@ -404,7 +412,7 @@ final class CognizeModel: ObservableObject {
                 if let ocr = lastOCR {
                     contextBlocks.append("[Text visible on the screen, via perfect reading:\n\(ocr)]")
                 }
-                if let tool = await toolContext(for: trimmed) {
+                if let tool = await toolContext(for: trimmed, history: Array(chat.dropLast())) {
                     contextBlocks.append(tool)
                 }
 
@@ -470,18 +478,29 @@ final class CognizeModel: ObservableObject {
     /// Routes the question to the right free tool (all keyless):
     /// local math, weather, Wikipedia, Hacker News, arXiv, screen timeline,
     /// or general web search.
-    private func toolContext(for question: String) async -> String? {
+    private func toolContext(for question: String, history: [ChatMessage]) async -> String? {
         // Pure arithmetic never needs the model.
         if let math = KnowledgeTools.calculate(question) {
             return "[\(math)]"
         }
 
+        // Recent turns so the router resolves references like "the game" or
+        // "what about the ending" against what was actually being discussed.
+        let recent = history.filter { !$0.text.isEmpty }.suffix(4)
+            .map { "\($0.role == .user ? "User" : "Assistant"): \($0.text.prefix(240))" }
+            .joined(separator: "\n")
+        let contextBlock = recent.isEmpty ? "" : """
+
+        Conversation so far (resolve pronouns and references like "it" / "the game" / "that" using this):
+        \(recent)
+        """
+
         // Always route: a lexical gate misses too many real cases (e.g. "what
         // happened between Spain and France?"), so let the model decide every
         // time. It answers NO for screen/known questions, costing one cheap call.
         let decisionPrompt = """
-        A user asked: "\(question)"
-        Pick exactly ONE reply, nothing else:
+        A user just asked: "\(question)"\(contextBlock)
+        Using the conversation above to resolve any references, pick exactly ONE reply, nothing else. For SEARCH, write a fully self-contained query with the resolved subject (e.g. not "the game ending" but "Spain vs France 2026 World Cup semifinal result").
         WEATHER: <city or place>  — current weather/forecast for a place
         WIKI: <topic>  — established encyclopedic knowledge (people, places, concepts, history, science)
         HN: <query>  — tech/startup community discussion

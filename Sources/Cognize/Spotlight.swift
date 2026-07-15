@@ -67,6 +67,7 @@ struct SpotlightView: View {
     let onContinue: () -> Void
     @State private var draft = ""
     @State private var askedThisSession = false
+    @State private var startedSession = false
     @FocusState private var focused: Bool
 
     /// Only show an answer for a question asked in THIS spotlight session, so
@@ -119,7 +120,7 @@ struct SpotlightView: View {
                 HStack {
                     if !model.followUps.isEmpty && !model.isReplying {
                         ForEach(model.followUps.prefix(2), id: \.self) { chip in
-                            FollowUpChip(text: chip) { askedThisSession = true; model.send(chip) }
+                            FollowUpChip(text: chip) { ask(chip) }
                         }
                     }
                     Spacer()
@@ -166,6 +167,14 @@ struct SpotlightView: View {
         let text = draft.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { return }
         draft = ""
+        ask(text)
+    }
+
+    /// Every question in one spotlight session appends to the same thread
+    /// (continuous context). The first question of a fresh session starts a
+    /// new thread, so reopening the spotlight begins a new conversation.
+    private func ask(_ text: String) {
+        if !startedSession { model.newBlankThread(); startedSession = true }
         askedThisSession = true
         model.send(text)
     }
