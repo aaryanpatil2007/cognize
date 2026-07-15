@@ -53,7 +53,7 @@ struct OllamaClient {
         }
         request.httpBody = try JSONEncoder().encode(
             Body(model: model, messages: messages, stream: true,
-                 options: ["num_ctx": 16384, "num_predict": 2048])
+                 options: ["num_ctx": 24576, "num_predict": 4096])
         )
 
         let (bytes, response): (URLSession.AsyncBytes, URLResponse)

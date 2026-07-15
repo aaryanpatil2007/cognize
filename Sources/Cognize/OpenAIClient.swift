@@ -31,7 +31,7 @@ struct OpenAIClient {
         }
 
         let body: [String: Any] = [
-            "model": model, "stream": true, "max_tokens": 2048, "messages": apiMessages,
+            "model": model, "stream": true, "max_tokens": 4096, "messages": apiMessages,
         ]
 
         var request = URLRequest(url: baseURL)

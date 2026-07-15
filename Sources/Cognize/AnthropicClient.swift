@@ -42,7 +42,7 @@ struct AnthropicClient {
 
         var body: [String: Any] = [
             "model": model,
-            "max_tokens": 2048,
+            "max_tokens": 4096,
             "stream": true,
             "messages": apiMessages,
         ]
