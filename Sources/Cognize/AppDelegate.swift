@@ -16,6 +16,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // the panel + spotlight remain the primary UI. The dashboard opens on
         // demand (Dock click or app menu) — never on spotlight/panel use.
         FontLoader.register()
+        // The whole design is a light paper theme — force light appearance so
+        // system controls (toggles, steppers, pickers) don't render white text
+        // in Dark Mode and vanish against our light backgrounds.
+        NSApp.appearance = NSAppearance(named: .aqua)
         NSApp.setActivationPolicy(.regular)
         setupMainMenu()
         ScreenCapture.requestAccess()

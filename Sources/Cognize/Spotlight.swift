@@ -185,7 +185,6 @@ struct SpotlightView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(PaperBackground().clipShape(wobblyShape(.card)))
-        .overlay(wobblyShape(.card).strokeBorder(Theme.line, lineWidth: 1.2))
         .overlay(alignment: .bottomTrailing) {
             if showConversation && hasContent { resizeGrip }
         }

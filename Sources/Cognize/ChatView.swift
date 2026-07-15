@@ -53,9 +53,10 @@ struct ChatInputBar: View {
     }
 
     private var inputRow: some View {
-        let empty = draft.trimmingCharacters(in: .whitespaces).isEmpty || model.isReplying
+        let empty = draft.trimmingCharacters(in: .whitespaces).isEmpty
         return HStack(spacing: 10) {
-            TextField("scribble a question…", text: $draft, axis: .vertical)
+            TextField(model.isReplying ? "queue another question…" : "scribble a question…",
+                      text: $draft, axis: .vertical)
                 .textFieldStyle(.plain)
                 .font(Theme.body)
                 .foregroundStyle(Theme.ink)
@@ -70,16 +71,31 @@ struct ChatInputBar: View {
                         DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { focused = true }
                     }
                 }
-            Button(action: submit) {
-                Image(systemName: "arrow.up")
-                    .font(.system(size: 13, weight: .medium))
-                    .foregroundStyle(empty ? Theme.ink.opacity(0.4) : .white)
-                    .frame(width: 28, height: 28)
-                    .background(wobblyShape(.small).fill(empty ? Theme.muted : Theme.accent))
-                    .overlay(wobblyShape(.small).strokeBorder(Theme.line, lineWidth: 1))
+            // While replying: a stop button. Otherwise: send (enabled when non-empty).
+            if model.isReplying && empty {
+                Button { model.stop() } label: {
+                    Image(systemName: "stop.fill")
+                        .font(.system(size: 11, weight: .bold))
+                        .foregroundStyle(.white)
+                        .frame(width: 28, height: 28)
+                        .background(wobblyShape(.small).fill(Theme.ink))
+                        .overlay(wobblyShape(.small).strokeBorder(Theme.line, lineWidth: 1))
+                }
+                .buttonStyle(PressScaleStyle())
+                .help("Stop")
+            } else {
+                Button(action: submit) {
+                    Image(systemName: model.isReplying ? "arrow.up.circle" : "arrow.up")
+                        .font(.system(size: 13, weight: .medium))
+                        .foregroundStyle(empty ? Theme.ink.opacity(0.4) : .white)
+                        .frame(width: 28, height: 28)
+                        .background(wobblyShape(.small).fill(empty ? Theme.muted : Theme.accent))
+                        .overlay(wobblyShape(.small).strokeBorder(Theme.line, lineWidth: 1))
+                }
+                .buttonStyle(PressScaleStyle())
+                .disabled(empty)
+                .help(model.isReplying ? "Queue this question" : "Send")
             }
-            .buttonStyle(PressScaleStyle())
-            .disabled(empty)
         }
         .padding(.horizontal, 11)
         .padding(.vertical, 8)

@@ -64,6 +64,8 @@ final class CognizeModel: ObservableObject {
     private var lastScreenshot: String?
     private var lastOCR: String?
     private var analysisTask: Task<Void, Never>?
+    private var replyTask: Task<Void, Never>?
+    private var queue: [(text: String, spoken: Bool)] = []   // messages sent mid-reply
 
     private static var dir: URL {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
@@ -399,13 +401,41 @@ final class CognizeModel: ObservableObject {
 
     func send(_ question: String, spoken: Bool = false) {
         let trimmed = question.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty, !isReplying else { return }
+        guard !trimmed.isEmpty else { return }
+        // Sending mid-reply queues the message; it runs when the current one finishes.
+        if isReplying { queue.append((trimmed, spoken)); return }
+        startReply(trimmed, spoken: spoken)
+    }
+
+    /// Stop the current generation and clear the queue.
+    func stop() {
+        queue.removeAll()
+        replyTask?.cancel()
+        replyTask = nil
+        if let idx = chat.indices.last, chat[idx].role == .assistant, chat[idx].text.isEmpty {
+            chat[idx].text = "⏹ Stopped."
+        }
+        isReplying = false
+        save()
+    }
+
+    private func finishReply() {
+        replyTask = nil
+        isReplying = false
+        if !queue.isEmpty {
+            let next = queue.removeFirst()
+            startReply(next.text, spoken: next.spoken)
+        }
+    }
+
+    private func startReply(_ trimmed: String, spoken: Bool = false) {
         chat.append(ChatMessage(role: .user, text: trimmed))
         chat.append(ChatMessage(role: .assistant, text: ""))
         isReplying = true
         followUps = []
 
-        Task {
+        replyTask = Task {
+            defer { finishReply() }
             do {
                 let settings = AppSettings.shared
 
@@ -488,12 +518,13 @@ final class CognizeModel: ObservableObject {
                         await memory.consolidate(exchange: exchange, client: memoryClient)
                     }
                 }
+            } catch is CancellationError {
+                // Stopped by the user — keep whatever streamed so far.
             } catch {
                 if let idx = chat.indices.last, chat[idx].text.isEmpty {
                     chat[idx].text = "⚠️ \(error.localizedDescription)"
                 }
             }
-            isReplying = false
         }
     }
 
