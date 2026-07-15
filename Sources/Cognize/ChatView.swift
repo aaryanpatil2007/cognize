@@ -72,11 +72,11 @@ struct ChatInputBar: View {
                 }
             Button(action: submit) {
                 Image(systemName: "arrow.up")
-                    .font(.system(size: 13, weight: .black))
+                    .font(.system(size: 13, weight: .medium))
                     .foregroundStyle(empty ? Theme.ink.opacity(0.4) : .white)
                     .frame(width: 28, height: 28)
                     .background(wobblyShape(.small).fill(empty ? Theme.muted : Theme.accent))
-                    .overlay(wobblyShape(.small).strokeBorder(Theme.ink, lineWidth: 2))
+                    .overlay(wobblyShape(.small).strokeBorder(Theme.line, lineWidth: 1))
             }
             .buttonStyle(PressScaleStyle())
             .disabled(empty)
@@ -85,15 +85,15 @@ struct ChatInputBar: View {
         .padding(.vertical, 8)
         .background(
             wobblyShape(.button)
-                .fill(focused ? Color.white : Color.white)
+                .fill(Color.white)
                 .overlay(wobblyShape(.button)
-                    .strokeBorder(focused ? Theme.blue : Theme.ink, lineWidth: focused ? 3 : 2.5))
-                .background(wobblyShape(.button).fill(Theme.ink).offset(x: 3, y: 3))
+                    .strokeBorder(focused ? Theme.accent.opacity(0.7) : Theme.line, lineWidth: focused ? 1.6 : 1.2))
+                .shadow(color: Theme.softShadow, radius: 4, x: 0, y: 2)
                 .animation(.easeOut(duration: 0.12), value: focused)
         )
         .padding(.horizontal, 12)
         .padding(.vertical, 12)
-        .background(Theme.bg.overlay(Rectangle().fill(Theme.ink).frame(height: 3), alignment: .top))
+        .background(Theme.bg.overlay(Rectangle().fill(Theme.line).frame(height: 1), alignment: .top))
     }
 
     private func submit() {
@@ -116,8 +116,8 @@ struct FollowUpChip: View {
                 .lineLimit(1)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 5)
-                .background(wobblyShape(.pill).fill(hovering ? Theme.blue : Theme.muted))
-                .overlay(wobblyShape(.pill).strokeBorder(Theme.ink, lineWidth: 2))
+                .background(wobblyShape(.pill).fill(hovering ? Theme.accent.opacity(0.85) : Theme.muted))
+                .overlay(wobblyShape(.pill).strokeBorder(Theme.line, lineWidth: 1))
         }
         .buttonStyle(PressScaleStyle())
         .animation(.easeOut(duration: 0.1), value: hovering)

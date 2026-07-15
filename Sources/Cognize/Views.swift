@@ -26,14 +26,13 @@ struct EdgeButton: View {
     var body: some View {
         let onRight = model.side == .right
         Image(systemName: onRight ? "chevron.left" : "chevron.right")
-            .font(.system(size: 11, weight: .black))
+            .font(.system(size: 11, weight: .medium))
             .foregroundStyle(hovering ? Color.white : Theme.ink)
             .offset(x: hovering ? (onRight ? -2 : 2) : 0)
             .frame(width: 26, height: 54)
-            .background(wobblyShape(.small).fill(hovering ? Theme.accent : Theme.postit))
-            .overlay(wobblyShape(.small).strokeBorder(Theme.ink, lineWidth: 2.5))
-            .background(wobblyShape(.small).fill(Theme.ink)
-                .offset(x: onRight ? -3 : 3, y: 3))
+            .background(wobblyShape(.small).fill(hovering ? Theme.accent.opacity(0.9) : .white))
+            .overlay(wobblyShape(.small).strokeBorder(Theme.line, lineWidth: 1.2))
+            .shadow(color: Theme.softShadow, radius: 5, x: 0, y: 2)
             .animation(.easeOut(duration: 0.12), value: hovering)
             .frame(maxWidth: .infinity, maxHeight: .infinity,
                    alignment: onRight ? .trailing : .leading)
@@ -66,7 +65,7 @@ struct SidebarView: View {
         }
         .background(PaperBackground())
         .overlay(
-            Rectangle().fill(Theme.ink).frame(width: 3),
+            Rectangle().fill(Theme.line).frame(width: 1),
             alignment: model.side == .right ? .leading : .trailing
         )
     }
@@ -112,7 +111,7 @@ struct SidebarView: View {
                 model.onToggle?()
             } label: {
                 Image(systemName: model.side == .right ? "chevron.right" : "chevron.left")
-                    .font(.system(size: 12, weight: .black))
+                    .font(.system(size: 12, weight: .medium))
                     .foregroundStyle(Theme.ink)
                     .frame(width: 24, height: 24)
             }
@@ -134,7 +133,7 @@ struct SidebarView: View {
                 model.onCycleSize?()
             } label: {
                 Image(systemName: model.sizeMode.icon)
-                    .font(.system(size: 12, weight: .black))
+                    .font(.system(size: 12, weight: .medium))
                     .foregroundStyle(model.sizeMode == .full ? Theme.accent : Theme.ink)
                     .frame(width: 26, height: 26)
             }
@@ -145,7 +144,7 @@ struct SidebarView: View {
                 model.showSettings = false
             } label: {
                 Image(systemName: "clock.arrow.circlepath")
-                    .font(.system(size: 12, weight: .black))
+                    .font(.system(size: 12, weight: .medium))
                     .foregroundStyle(model.showThreads ? Theme.accent : Theme.ink)
                     .frame(width: 26, height: 26)
             }
@@ -156,7 +155,7 @@ struct SidebarView: View {
                 model.showThreads = false
             } label: {
                 Image(systemName: "gearshape")
-                    .font(.system(size: 12, weight: .black))
+                    .font(.system(size: 12, weight: .medium))
                     .foregroundStyle(model.showSettings ? Theme.accent : Theme.ink)
                     .frame(width: 26, height: 26)
             }
@@ -167,7 +166,7 @@ struct SidebarView: View {
         .padding(.horizontal, 12)
         .padding(.vertical, 10)
         .background(
-            Theme.bg.overlay(Rectangle().fill(Theme.ink).frame(height: 3), alignment: .bottom)
+            Theme.bg.overlay(Rectangle().fill(Theme.line).frame(height: 1), alignment: .bottom)
         )
     }
 }
@@ -178,13 +177,11 @@ struct HoverButtonStyle: ButtonStyle {
         configuration.label
             .background(
                 wobblyShape(.small)
-                    .fill(hovering ? Theme.accent.opacity(0.9) : .clear)
-                    .overlay(wobblyShape(.small)
-                        .strokeBorder(hovering ? Theme.ink : .clear, lineWidth: 2))
-                    .animation(.easeOut(duration: 0.1), value: hovering)
+                    .fill(hovering ? Theme.hover : .clear)
+                    .animation(.easeOut(duration: 0.12), value: hovering)
             )
-            .foregroundStyle(hovering ? Color.white : Theme.ink)
-            .animation(.easeOut(duration: 0.1), value: hovering)
+            .foregroundStyle(hovering ? Theme.accent : Theme.textSecondary)
+            .animation(.easeOut(duration: 0.12), value: hovering)
             .onHover { hovering = $0 }
     }
 }
@@ -200,7 +197,7 @@ struct ResetButton: View {
             action()
         } label: {
             Image(systemName: "trash")
-                .font(.system(size: 12, weight: .black))
+                .font(.system(size: 12, weight: .medium))
                 .foregroundStyle(Theme.ink)
                 .frame(width: 26, height: 26)
         }
@@ -430,7 +427,7 @@ struct FlowDiagram: View {
                 }
                 if index < nodes.count - 1 {
                     Image(systemName: "arrow.down")
-                        .font(.system(size: 13, weight: .black))
+                        .font(.system(size: 13, weight: .medium))
                         .foregroundStyle(Theme.accent)
                         .padding(.leading, 22)
                         .padding(.vertical, 4)
@@ -497,7 +494,7 @@ struct ErrorCard: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 7) {
                 Image(systemName: "exclamationmark.triangle.fill")
-                    .font(.system(size: 13, weight: .black))
+                    .font(.system(size: 13, weight: .medium))
                     .foregroundStyle(Theme.accent)
                 Text("heads up!")
                     .font(Theme.heading(16))
@@ -567,11 +564,11 @@ struct HandButtonStyle: ButtonStyle {
         let pressed = configuration.isPressed
         return configuration.label
             .background(shape.fill(hovering ? hover : base))
-            .overlay(shape.strokeBorder(Theme.ink, lineWidth: 2.5))
-            .background(shape.fill(Theme.ink).offset(x: pressed ? 0 : 4, y: pressed ? 0 : 4))
-            .offset(x: pressed ? 4 : 0, y: pressed ? 4 : 0)
-            .animation(.easeOut(duration: 0.1), value: pressed)
-            .animation(.easeOut(duration: 0.1), value: hovering)
+            .overlay(shape.strokeBorder(Theme.line, lineWidth: 1.2))
+            .shadow(color: Theme.softShadow, radius: pressed ? 1 : 4, x: 0, y: pressed ? 1 : 2)
+            .offset(y: pressed ? 1 : 0)
+            .animation(.easeOut(duration: 0.12), value: pressed)
+            .animation(.easeOut(duration: 0.12), value: hovering)
     }
 }
 

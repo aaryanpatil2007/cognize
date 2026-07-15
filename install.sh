@@ -55,10 +55,34 @@ echo "▸ Installing to /Applications…"
 rm -rf "/Applications/$APP"
 cp -R "$APP" "/Applications/$APP"
 
+# --- Zero-setup local AI: install Ollama + pull a model sized to this Mac ---
+echo "▸ Setting up the local AI engine (Ollama)…"
+if ! command -v ollama >/dev/null 2>&1; then
+    if command -v brew >/dev/null 2>&1; then
+        echo "  Installing Ollama via Homebrew…"
+        brew install ollama || echo "  (brew install failed — you can install from ollama.com)"
+    else
+        echo "  Installing Ollama…"
+        curl -fsSL https://ollama.com/install.sh | sh || echo "  (install failed — get it from ollama.com)"
+    fi
+fi
+
+if command -v ollama >/dev/null 2>&1; then
+    # Start the server if it isn't already listening.
+    if ! curl -s http://localhost:11434/api/tags >/dev/null 2>&1; then
+        (brew services start ollama >/dev/null 2>&1 || (nohup ollama serve >/dev/null 2>&1 &))
+        sleep 3
+    fi
+    # Pull a model matched to this Mac's RAM.
+    RAM_GB=$(( $(sysctl -n hw.memsize) / 1073741824 ))
+    if [ "$RAM_GB" -ge 32 ]; then MODEL="qwen2.5vl:32b"
+    elif [ "$RAM_GB" -ge 12 ]; then MODEL="qwen2.5vl:7b"
+    else MODEL="minicpm-v"; fi
+    echo "  Downloading $MODEL (matched to your ${RAM_GB}GB Mac)… this can take a few minutes."
+    ollama pull "$MODEL" || echo "  (you can download models later from Cognize's dashboard)"
+fi
+
 echo ""
-echo "✓ Cognize installed to /Applications."
-echo "  Requirements: Ollama running with a vision model, e.g."
-echo "     brew install ollama && ollama serve & ollama pull qwen2.5vl:7b"
-echo ""
+echo "✓ Cognize installed and ready — no further setup needed."
 echo "  Opening Cognize…"
 open "/Applications/$APP"

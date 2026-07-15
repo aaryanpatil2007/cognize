@@ -91,7 +91,7 @@ struct SpotlightView: View {
                 }
                 Button(action: onClose) {
                     Image(systemName: "xmark")
-                        .font(.system(size: 13, weight: .black))
+                        .font(.system(size: 13, weight: .medium))
                         .foregroundStyle(Theme.ink)
                         .frame(width: 24, height: 24)
                 }
@@ -137,8 +137,8 @@ struct SpotlightView: View {
             }
         }
         .background(PaperBackground().clipShape(wobblyShape(.card)))
-        .overlay(wobblyShape(.card).strokeBorder(Theme.ink, lineWidth: 3))
-        .background(wobblyShape(.card).fill(Theme.ink).offset(x: 6, y: 6))
+        .overlay(wobblyShape(.card).strokeBorder(Theme.line, lineWidth: 1.2))
+        .shadow(color: Color.black.opacity(0.12), radius: 20, x: 0, y: 8)
         .frame(width: 620)
         .fixedSize(horizontal: false, vertical: true)
         .padding(10)
@@ -148,8 +148,8 @@ struct SpotlightView: View {
 
     private var dashedDivider: some View {
         Rectangle()
-            .fill(Theme.ink)
-            .frame(height: 2)
+            .fill(Theme.line)
+            .frame(height: 1.5)
             .overlay(
                 GeometryReader { geo in
                     Path { p in

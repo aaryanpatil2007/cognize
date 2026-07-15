@@ -244,13 +244,39 @@ struct DashboardView: View {
     /// guidance and one-tap download.
     private var localModelPicker: some View {
         VStack(alignment: .leading, spacing: 8) {
+            if !models.engineReachable {
+                engineSetupCard
+            }
             Text("Pick a model — we'll download it for you. Your Mac has \(LocalModelInfo.systemRAMGB)GB of memory.")
                 .font(.system(size: 11)).foregroundStyle(Theme.textSecondary)
+                .opacity(models.engineReachable ? 1 : 0.4)
             ForEach(LocalModelInfo.catalog) { info in
-                localCard(info)
+                localCard(info).opacity(models.engineReachable ? 1 : 0.4)
+                    .disabled(!models.engineReachable)
             }
         }
-        .task { await models.refresh() }
+        .task { await models.checkEngine(); await models.refresh() }
+    }
+
+    private var engineSetupCard: some View {
+        VStack(alignment: .leading, spacing: 7) {
+            Text("Set up local AI").font(Theme.heading(15)).foregroundStyle(Theme.ink)
+            Text("Cognize runs models locally through Ollama. It isn't running yet — set it up automatically, no terminal needed.")
+                .font(.system(size: 11)).foregroundStyle(Theme.textSecondary).lineSpacing(1.5)
+            HStack(spacing: 8) {
+                NotionButton(title: models.settingUp ? "Setting up…" : "Set up automatically", primary: true) {
+                    Task { await models.setupEngine() }
+                }
+                if models.settingUp { ProgressView().controlSize(.small).tint(Theme.accent) }
+            }
+            if !models.setupLog.isEmpty {
+                Text(models.setupLog).font(.system(size: 9.5)).foregroundStyle(Theme.textSecondary)
+            }
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(wobblyShape(.small).fill(Theme.postit.opacity(0.5))
+            .overlay(wobblyShape(.small).strokeBorder(Theme.ink, lineWidth: 1.5)))
     }
 
     private func localCard(_ info: LocalModelInfo) -> some View {

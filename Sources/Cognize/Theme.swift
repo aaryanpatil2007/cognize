@@ -3,47 +3,50 @@ import SwiftUI
 /// Hand-Drawn design system: warm paper canvas, soft pencil ink, wobbly
 /// borders, hard offset shadows, and handwritten type (Kalam / Patrick Hand).
 enum Theme {
-    // MARK: Palette
-    static let bg = color(hex: "FDFBF7")            // warm paper
-    static let paperDots = color(hex: "E5E0D8")     // erased-pencil dots
-    static let ink = color(hex: "2D2D2D")           // soft pencil black (never pure)
-    static let muted = color(hex: "E5E0D8")         // old paper
-    static let blue = color(hex: "2D5DA1")          // blue ballpoint
-    static let postit = color(hex: "FFF9C4")        // post-it yellow
+    // MARK: Palette — mellow, warm, low-contrast (easy on the eyes for hours)
+    static let bg = color(hex: "FAF7F1")            // soft warm paper
+    static let paperDots = color(hex: "ECE7DD")     // faint grain
+    static let ink = color(hex: "45413A")           // soft warm charcoal for text (never black)
+    static let line = color(hex: "D8D1C4")          // gentle warm-grey lines/borders
+    static let muted = color(hex: "EFEAE0")         // soft sand
+    static let blue = color(hex: "6F8BA4")          // muted slate blue
+    static let postit = color(hex: "F6EFD6")        // soft butter (not bright yellow)
+    static let softShadow = Color.black.opacity(0.07)
 
-    // Accent is user-customizable; defaults to correction-marker red.
-    private static var accentCache = Theme.color(hex: UserDefaults.standard.string(forKey: "accentHex") ?? "FF4D4D")
+    // Accent is user-customizable; defaults to a calm muted terracotta.
+    private static var accentCache = Theme.color(hex: UserDefaults.standard.string(forKey: "accentHex") ?? "C08768")
     static var accent: Color { accentCache }
     static func refreshAccent() {
-        accentCache = color(hex: UserDefaults.standard.string(forKey: "accentHex") ?? "FF4D4D")
+        accentCache = color(hex: UserDefaults.standard.string(forKey: "accentHex") ?? "C08768")
     }
-    static let accentPresets = ["FF4D4D", "2D5DA1", "E8A33D", "5B8C51", "9B5DE5", "2D2D2D"]
+    static let accentPresets = ["C08768", "6F8BA4", "8AA07C", "B6879B", "C7A86A", "8C8378"]
 
     // Semantic aliases kept for API compatibility across existing views.
-    static let success = color(hex: "5B8C51")
-    static let bgSecondary = color(hex: "F5F1E8")
-    static let hover = color(hex: "EFE9DC")
-    static let shimmerMid = color(hex: "ECE6D8")
-    static let border = ink
+    static let success = color(hex: "8AA07C")       // soft sage
+    static let bgSecondary = color(hex: "F3EEE4")
+    static let hover = color(hex: "EDE7DB")
+    static let shimmerMid = color(hex: "E6E0D3")
+    static let border = line
     static let textPrimary = ink
-    static let textSecondary = color(hex: "6B675E")
+    static let textSecondary = color(hex: "8A857A")
     static var accentDeep: Color { accent }
     static let card = bg
-    static let cardStroke = ink
+    static let cardStroke = line
     static var accent2: Color { accent }
     static var accentGradient: LinearGradient {
         LinearGradient(colors: [accent, accent], startPoint: .top, endPoint: .bottom)
     }
 
-    static let hairline: CGFloat = 2
-    static let spring = Animation.spring(response: 0.28, dampingFraction: 0.7, blendDuration: 0)
+    static let hairline: CGFloat = 1
+    static let spring = Animation.spring(response: 0.3, dampingFraction: 0.78, blendDuration: 0)
 
-    // MARK: Type (handwritten)
-    static func heading(_ size: CGFloat) -> Font { .custom("Kalam-Bold", size: size) }
+    // MARK: Type (handwritten, softer weights)
+    static func heading(_ size: CGFloat) -> Font { .custom("Kalam-Regular", size: size) }
+    static func headingBold(_ size: CGFloat) -> Font { .custom("Kalam-Bold", size: size) }
     static func hand(_ size: CGFloat) -> Font { .custom("PatrickHand-Regular", size: size) }
 
     static let body = hand(16)
-    static let bodyEmphasis = heading(16)
+    static let bodyEmphasis = headingBold(15)
     static let label = heading(13)
     static let mono = hand(14)
 
@@ -79,8 +82,8 @@ func wobblyShape(_ w: WobbleRadii) -> UnevenRoundedRectangle {
 
 struct HandCard: ViewModifier {
     var fill: Color = .white
-    var shadow: CGFloat = 4
-    var border: CGFloat = 2.5
+    var shadow: CGFloat = 4   // retained for call-site compatibility; drives softness
+    var border: CGFloat = 1.2
     var rotate: Double = 0   // retained for call-site compatibility; kept level
     var radii: WobbleRadii = .card
     var padding: CGFloat = 18   // interior breathing room between content and border
@@ -90,8 +93,9 @@ struct HandCard: ViewModifier {
         content
             .padding(padding)
             .background(shape.fill(fill))
-            .overlay(shape.strokeBorder(Theme.ink, lineWidth: border))
-            .background(shape.fill(Theme.ink).offset(x: shadow, y: shadow))
+            .overlay(shape.strokeBorder(Theme.line, lineWidth: border))
+            // Gentle diffuse shadow instead of a hard ink block.
+            .shadow(color: Theme.softShadow, radius: max(3, shadow), x: 0, y: shadow * 0.5)
     }
 }
 
