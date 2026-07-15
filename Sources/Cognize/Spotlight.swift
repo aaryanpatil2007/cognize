@@ -194,8 +194,8 @@ struct SpotlightView: View {
         .onAppear {
             if detached { askedThisSession = true; startedSession = true }
         }
-        .onChange(of: model.chat.count) { _ in
-            if !detached && showConversation && hasContent && !grewOnce {
+        .onChange(of: showConversation && hasContent) { shown in
+            if shown && !detached && !grewOnce {
                 grewOnce = true; onFirstAnswer()
             }
         }
