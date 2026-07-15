@@ -156,8 +156,17 @@ enum Markdown {
 
     /// Inline markdown (bold, italic, code) via AttributedString.
     static func inline(_ text: String) -> AttributedString {
-        (try? AttributedString(markdown: text,
+        var attr = (try? AttributedString(markdown: text,
                                options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)))
             ?? AttributedString(text)
+        // Inline `code` spans: size the monospace to sit level with the
+        // handwritten body, and give it a subtle highlighted box so its
+        // boundaries are clear.
+        for run in attr.runs where run.inlinePresentationIntent?.contains(.code) == true {
+            attr[run.range].font = .system(size: 12.5, design: .monospaced)
+            attr[run.range].foregroundColor = Theme.ink
+            attr[run.range].backgroundColor = Theme.codeTint
+        }
+        return attr
     }
 }

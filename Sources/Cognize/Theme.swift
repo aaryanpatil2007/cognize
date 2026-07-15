@@ -12,6 +12,7 @@ enum Theme {
     static let blue = color(hex: "6F8BA4")          // muted slate blue
     static let postit = color(hex: "F6EFD6")        // soft butter (not bright yellow)
     static let softShadow = Color.black.opacity(0.07)
+    static let codeTint = color(hex: "EAE3D4")      // subtle box behind inline code
 
     // Accent is user-customizable; defaults to a calm muted terracotta.
     private static var accentCache = Theme.color(hex: UserDefaults.standard.string(forKey: "accentHex") ?? "C08768")
