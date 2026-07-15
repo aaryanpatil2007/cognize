@@ -87,15 +87,14 @@ struct ThreadRow: View {
                     .foregroundStyle(Theme.textSecondary)
             }
             Spacer()
-            if hovering {
-                Button(action: delete) {
-                    Image(systemName: "trash")
-                        .font(.system(size: 10))
-                        .foregroundStyle(Theme.textSecondary)
-                        .frame(width: 22, height: 22)
-                }
-                .buttonStyle(HoverButtonStyle())
+            Button(action: delete) {
+                Image(systemName: "trash")
+                    .font(.system(size: 11))
+                    .foregroundStyle(hovering ? Theme.accent : Theme.textSecondary)
+                    .frame(width: 24, height: 24)
             }
+            .buttonStyle(HoverButtonStyle())
+            .help("Delete this conversation")
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 7)

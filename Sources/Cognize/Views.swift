@@ -130,6 +130,16 @@ struct SidebarView: View {
             }
             Spacer()
             Button {
+                model.newThread()
+            } label: {
+                Image(systemName: "square.and.pencil")
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundStyle(Theme.ink)
+                    .frame(width: 26, height: 26)
+            }
+            .buttonStyle(HoverButtonStyle())
+            .help("New conversation")
+            Button {
                 model.onCycleSize?()
             } label: {
                 Image(systemName: model.sizeMode.icon)

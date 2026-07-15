@@ -41,7 +41,10 @@ final class SpotlightController {
         panel.contentView = NSHostingView(rootView: SpotlightView(
             model: model,
             onClose: { [weak self] in self?.close() },
-            onContinue: { [weak self] in self?.continueInPanel() }))
+            onContinue: { [weak self] in self?.continueInPanel() },
+            onResizeBegin: { [weak self] in self?.beginResize() },
+            onResize: { [weak self] t in self?.resize(by: t) },
+            onFirstAnswer: { [weak self] in self?.growForAnswer() }))
         NSApp.activate(ignoringOtherApps: true)
         panel.makeKeyAndOrderFront(nil)
         self.panel = panel
@@ -51,6 +54,33 @@ final class SpotlightController {
     func close() {
         panel?.orderOut(nil)
         panel = nil
+    }
+
+    // MARK: Resize (diagonal grip)
+
+    private var resizeStart = NSRect.zero
+    private func beginResize() { resizeStart = panel?.frame ?? .zero }
+
+    /// Drag translation in view coords (x right, y down). Grows down-right,
+    /// keeping the top-left corner anchored.
+    private func resize(by t: CGSize) {
+        guard let panel else { return }
+        let minW: CGFloat = 420, minH: CGFloat = 120
+        let newW = max(minW, resizeStart.width + t.width)
+        let newH = max(minH, resizeStart.height + t.height)
+        let topLeftY = resizeStart.origin.y + resizeStart.height
+        panel.setFrame(NSRect(x: resizeStart.origin.x, y: topLeftY - newH,
+                              width: newW, height: newH), display: true)
+    }
+
+    /// The first time an answer appears, grow the compact input box into a
+    /// readable panel (the user can then resize freely).
+    private func growForAnswer() {
+        guard let panel, panel.frame.height < 200 else { return }
+        let f = panel.frame
+        let newH: CGFloat = 460
+        panel.setFrame(NSRect(x: f.origin.x, y: f.origin.y + f.height - newH,
+                              width: f.width, height: newH), display: true, animate: true)
     }
 
     /// Smoothly hand off to the full panel — the thread already holds the
@@ -65,9 +95,14 @@ struct SpotlightView: View {
     @ObservedObject var model: CognizeModel
     let onClose: () -> Void
     let onContinue: () -> Void
+    var onResizeBegin: () -> Void = {}
+    var onResize: (CGSize) -> Void = { _ in }
+    var onFirstAnswer: () -> Void = {}
     @State private var draft = ""
     @State private var askedThisSession = false
     @State private var startedSession = false
+    @State private var grewOnce = false
+    @State private var resizing = false
     @FocusState private var focused: Bool
 
     /// Only show an answer for a question asked in THIS spotlight session, so
@@ -114,7 +149,7 @@ struct SpotlightView: View {
                     .padding(18)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .frame(maxHeight: 300)
+                .frame(maxHeight: .infinity)   // fills the resizable panel
 
                 dashedDivider
                 HStack {
@@ -138,14 +173,38 @@ struct SpotlightView: View {
                 .padding(.vertical, 11)
             }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(PaperBackground().clipShape(wobblyShape(.card)))
         .overlay(wobblyShape(.card).strokeBorder(Theme.line, lineWidth: 1.2))
+        .overlay(alignment: .bottomTrailing) {
+            if latestAnswer != nil { resizeGrip }
+        }
         .shadow(color: Color.black.opacity(0.12), radius: 20, x: 0, y: 8)
-        .frame(width: 620)
-        .fixedSize(horizontal: false, vertical: true)
         .padding(10)
+        .onChange(of: latestAnswer != nil) { hasAnswer in
+            if hasAnswer && !grewOnce { grewOnce = true; onFirstAnswer() }
+        }
         .onAppear { DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { focused = true } }
         .onExitCommand(perform: onClose)
+    }
+
+    /// Diagonal resize handle at the bottom-right corner.
+    private var resizeGrip: some View {
+        Image(systemName: "arrow.down.right")
+            .font(.system(size: 10, weight: .bold))
+            .foregroundStyle(Theme.textSecondary)
+            .frame(width: 22, height: 22)
+            .contentShape(Rectangle())
+            .padding(6)
+            .onHover { inside in if inside { NSCursor.crosshair.set() } else if !resizing { NSCursor.arrow.set() } }
+            .gesture(
+                DragGesture(minimumDistance: 1)
+                    .onChanged { v in
+                        if !resizing { resizing = true; onResizeBegin() }
+                        onResize(v.translation)
+                    }
+                    .onEnded { _ in resizing = false; NSCursor.arrow.set() }
+            )
     }
 
     private var dashedDivider: some View {
